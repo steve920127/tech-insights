@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Agentic RAG 科技架構介紹 | 輿情分析平台
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .intro-card {
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border-top: 5px solid #0dcaf0;
+    }
+    .tech-header-card {
+        background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        color: #ffffff;
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    .section-title {
+        color: #212529;
+        font-weight: 800;
+        border-left: 4px solid #0dcaf0;
+        padding-left: 12px;
+        margin-top: 30px;
+        margin-bottom: 15px;
+    }
+    .feature-list li {
+        margin-bottom: 12px;
+        line-height: 1.6;
+        color: #495057;
+    }
+    .highlight-box {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-left: 4px solid #198754;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 25px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            
+            <div class="tech-header-card">
+                <h1 class="fw-bold mb-2"><i class="bi bi-cpu-fill text-info me-2"></i>Tech Insights 底層架構剖析</h1>
+                <p class="mb-0 opacity-75 fs-5">這是一個結合科技情報檢索、財報語意理解與 Agent 決策能力的頂級企業戰情室。</p>
+            </div>
+
+            <div class="card intro-card">
+                
+                <h4 class="section-title">1. 這個系統的商業價值是什麼？</h4>
+                <p class="text-secondary">本系統專為科技產業分析師與投資人打造，旨在幫助使用者快速查詢全球半導體、AI 供應鏈、IC 設計等情報資訊，並具備：
+                <strong>精準文獻溯源、產業分類過濾、財報目標價估算、以及具備防護機制的智能決策回覆。</strong></p>
+
+                <h4 class="section-title">2. Agentic RAG 運作流程圖解</h4>
+                <ol class="feature-list fw-bold">
+                    <li><span class="text-info">接收戰略指令：</span>使用者輸入問題，例如「查聯發科最新發表的晶片特色」或「試算台積電未來的合理股價」。</li>
+                    <li><span class="text-info">大腦自主決策：</span>Agent 模型會解析意圖，決定要使用「語意檢索」、「SQL 分類查詢」，還是「數學估值工具」。</li>
+                    <li><span class="text-info">工具調度與數據擷取：</span>
+                        <ul class="fw-normal mt-2">
+                            <li>若為情報查詢：透過 RAG 將語意轉為向量，檢索最吻合的科技文獻片段。</li>
+                            <li>若為分類清單：直接對資料庫下達 SQL 指令精準濾搜。</li>
+                            <li>若為估值計算：調用內建數學工具，確保 EPS 與本益比計算零誤差。</li>
+                        </ul>
+                    </li>
+                    <li><span class="text-info">情報統整與生成：</span>模型根據工具回傳的真實數據，整合成邏輯清晰、有數據佐證的專業報告。</li>
+                    <li><span class="text-info">動態記憶延續：</span>對話歷史被寫入記憶體，允許使用者進行多輪深度的連續追問。</li>
+                </ol>
+
+                <h4 class="section-title">3. 為什麼需要 RAG (檢索增強生成)？</h4>
+                <p class="text-secondary">RAG 的核心概念是：<strong>「先從私有資料庫檢索出真實文獻，再把資料交給 LLM 生成回答」</strong>，藉此徹底消滅 AI 單憑記憶瞎掰的「幻覺」。</p>
+                <p class="text-secondary">在本系統中，RAG 的任務是：</p>
+                <ul class="feature-list">
+                    <li>將複雜的科技提問轉化為高維度的「語意向量」。</li>
+                    <li>在龐大的財報與新聞庫中，精準抓取涵蓋相似概念（如：先進封裝、HBM）的段落。</li>
+                    <li>強制 AI 只能「看著找出來的證據」來回答您的問題。</li>
+                </ul>
+
+                <h4 class="section-title">4. Agent 代理人賦予了什麼超能力？</h4>
+                <p class="text-secondary">傳統的 RAG 只能死板地「你問我查」，而 Agent 則是賦予了 AI <strong>「感知、思考、行動」</strong>的權利。</p>
+                <p class="text-secondary">它不再只是一個聊天視窗，而是一個能判斷情勢的分析師。Agent 可以自主決定：</p>
+                <ul class="feature-list">
+                    <li>何時該呼叫 <strong class="text-dark">News Search</strong> 工具進行語意挖掘。</li>
+                    <li>何時該呼叫 <strong class="text-dark">Category Filter</strong> 工具進行 SQL 篩選。</li>
+                    <li>何時該呼叫 <strong class="text-dark">Valuation Calculator</strong> 進行財務數據的精確運算。</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-lightbulb-fill text-warning me-2"></i>核心技術總結 (TL;DR)</h5>
+                    <ul class="feature-list mb-0">
+                        <li><i class="bi bi-database-check text-success me-2"></i><strong>私有資料庫</strong>：提供最新、最真實的科技與財務數據底座。</li>
+                        <li><i class="bi bi-search text-info me-2"></i><strong>RAG 技術</strong>：讓 AI 具備「開卷考試」的能力，確保回答 100% 有憑有據。</li>
+                        <li><i class="bi bi-cpu-fill text-primary me-2"></i><strong>Agent 代理人</strong>：賦予大腦「選擇工具」與「邏輯推理」的自主權，完成高難度的複合型商業分析。</li>
+                    </ul>
+                </div>
+
+                <div class="text-center mt-5">
+                    <a href="{% url 'app_rag_agent:chat_view' %}" class="btn btn-info btn-lg text-white fw-bold shadow-sm px-5">
+                        <i class="bi bi-box-arrow-left me-2"></i>返回 Tech Insights 戰情室
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

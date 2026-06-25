@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    /* 科技風格按鈕特效 */
+    .prompt-btn {
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .prompt-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-dark mb-4">
+        <i class="bi bi-file-earmark-pdf-fill text-info me-2"></i>Tech Insights 科技財報與文獻檢索 <span class="badge bg-secondary fs-6">基礎 RAG 引擎</span>
+    </h2>
+    <hr>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-3 shadow-sm border-dark">
+                <div class="card-header bg-dark text-white fw-bold">
+                    <i class="bi bi-cloud-arrow-up-fill me-2"></i>1. 載入企業知識庫 (PDF)
+                </div>
+                <div class="card-body bg-light">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-3">
+                            <label for="pdfFile" class="text-muted fw-bold mb-2">請選擇科技財報或產業白皮書</label>
+                            <input type="file" class="form-control" id="pdfFile" name="pdf_file" accept=".pdf">
+                        </div>
+                        <button type="submit" name="action" value="upload" class="btn btn-info text-white fw-bold w-100 mb-2">
+                            <i class="bi bi-cpu-fill me-1"></i>上傳並進行向量化
+                        </button>
+                    </form>
+                    
+                    <form method="POST" class="mt-2">
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="clear" class="btn btn-outline-danger btn-sm w-100 fw-bold" onclick="return confirm('確定要清空所有已上傳的向量與文獻資料嗎？');">
+                            <i class="bi bi-trash3-fill me-1"></i>清空向量資料庫
+                        </button>
+                    </form>
+
+                    {% if upload_message %}
+                        <div class="alert alert-success mt-3 fw-bold"><i class="bi bi-check-circle-fill me-2"></i>{{ upload_message }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm border-info">
+                <div class="card-header bg-info text-dark fw-bold">
+                    <i class="bi bi-chat-right-text-fill me-2"></i>2. 智能文獻問答區
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <h5 class="fw-bold text-secondary"><i class="bi bi-robot me-1"></i>AI 分析結果：</h5>
+                            <div class="p-3 bg-light rounded text-dark border shadow-inner" style="min-height: 150px; font-size: 1.05rem; line-height: 1.6;">
+                                {% if answer %}
+                                    {{ answer|safe }}
+                                {% else %}
+                                    <span class="text-muted"><i class="bi bi-arrow-left-circle me-1"></i>請先上傳 PDF 文件，然後在下方輸入您的問題，AI 將為您從文件中萃取答案。</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="query" class="fw-bold text-dark mb-2">向 AI 詢問關於文件的細節</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control form-control-lg border-info" id="query" name="query" placeholder="請輸入檢索問題... 例如：台積電本季的資本支出為多少？" required>
+                                <button type="submit" name="action" value="query" class="btn btn-info text-white fw-bold px-4" {% if not has_vectorstore %}disabled{% endif %}>
+                                    <i class="bi bi-search me-1"></i>檢索
+                                </button>
+                            </div>
+                            {% if not has_vectorstore %}
+                                <small class="text-danger mt-1 d-block fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i>資料庫目前為空，請先上傳 PDF 檔案</small>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3 mt-4 p-3 border rounded bg-light">
+                            <h6 class="fw-bold text-dark border-bottom pb-2"><i class="bi bi-lightbulb-fill text-warning me-1"></i>科技與財務分析範例問題（點擊自動填入）</h6>
+                            
+                            <small class="text-primary fw-bold mt-2 d-block">📊 【科技巨頭財報分析】範例：</small>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-1 prompt-btn" onclick="document.getElementById('query').value=this.innerText;">這份財報中，公司本季度的總營收與毛利率分別是多少？</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-1 prompt-btn" onclick="document.getElementById('query').value=this.innerText;">針對 AI 相關業務或伺服器部門，管理層提出了哪些未來的成長預期？</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-1 prompt-btn" onclick="document.getElementById('query').value=this.innerText;">文件中有提到下一年度的「資本支出 (CapEx)」規劃與投資重點嗎？</button>
+                            
+                            <small class="text-success fw-bold mt-3 d-block">📈 【產業趨勢與供應鏈】範例：</small>
+                            <button type="button" class="btn btn-sm btn-outline-success mt-1 prompt-btn" onclick="document.getElementById('query').value=this.innerText;">這份報告指出的未來三大科技趨勢或風險挑戰是什麼？</button>
+                            <button type="button" class="btn btn-sm btn-outline-success mt-1 prompt-btn" onclick="document.getElementById('query').value=this.innerText;">關於「先進封裝 (CoWoS)」或「高頻寬記憶體 (HBM)」，報告中有什麼具體數據？</button>
+                            
+                            <small class="text-danger fw-bold mt-3 d-block">🔍 【跨文件交叉比較】範例 (需上傳多份 PDF)：</small>
+                            <button type="button" class="btn btn-sm btn-outline-danger mt-1 prompt-btn" onclick="document.getElementById('query').value=this.innerText;">這兩份報告對於明年半導體市場復甦的看法是否一致？有何差異？</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger mt-1 prompt-btn" onclick="document.getElementById('query').value=this.innerText;">比較 A 公司與 B 公司的財報，誰在研發 (R&D) 上的投入比例較高？</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4 shadow-sm">
+        <div class="card-header bg-secondary text-white fw-bold">
+            <i class="bi bi-book-fill me-2"></i>RAG (檢索增強生成) 技術與運作原理
+        </div>
+        <div class="card-body">
+            <p>本模組採用 <strong>RAG（Retrieval-Augmented Generation）</strong> 架構，這是在金融科技與企業數據分析中最核心的 AI 技術，能讓 AI 在回答前先「閱讀並檢索」您專屬的私有文件，確保回答精準且言之有物。</p>
+            
+            <h5 class="text-info mt-3 fw-bold">1. 運作流程</h5>
+            <ol>
+                <li><strong>文件向量化：</strong> 上傳 PDF（如財報或研報）後，系統將文字切塊，透過 Gemini Embedding 轉換為數學向量，存入本地 FAISS 向量庫。</li>
+                <li><strong>語意檢索：</strong> 當您輸入問題，系統會將問題轉為向量，在資料庫中比對出「語意最相近」的段落。</li>
+                <li><strong>AI 生成：</strong> 將找出的精華段落餵給 LLM 大腦，由其統整並生成最終的分析答案。</li>
+            </ol>
+
+            <h5 class="text-info mt-4 fw-bold">2. 為什麼 RAG 在科技與金融領域不可或缺？</h5>
+            <p>大型語言模型（LLM）常有「幻覺」或資料未更新的問題。透過 RAG，我們可以賦予 AI 一個動態更新的「外部資料庫」。您可以一次上傳多家公司的財報或多份市場分析，讓 AI 成為您的專屬科技研究員，幫您進行<strong>跨文件交叉比對</strong>與數據萃取。</p>
+
+            <div class="alert alert-light border border-info mt-3">
+                <strong class="text-dark"><i class="bi bi-diagram-2-fill text-info me-1"></i> 深入理解「嵌入向量」(Embedding Vector)</strong><br>
+                向量搜尋是根據<strong>「語意距離」</strong>而非字面比對。例如在多維空間中：
+                <ul>
+                    <li>「半導體」的座標可能是：<code>[0.8, 0.2, 0.5]</code></li>
+                    <li>「晶片」的座標可能是：<code>[0.8, 0.1, 0.5]</code></li>
+                    <li>「蘋果 (水果)」的座標可能是：<code>[-0.9, 0.6, -0.2]</code></li>
+                </ul>
+                系統會發現「半導體」與「晶片」的距離極近，因此即便您搜尋「晶片」，系統也能精準幫您抓出財報中提到「半導體」的關鍵段落。
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

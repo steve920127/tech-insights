@@ -1,0 +1,214 @@
+{% extends 'base.html' %} 
+
+{% block title %}
+  自定義關鍵字分析
+{% endblock %} 
+
+{% block content %}
+  <div class="col-lg-12">
+    <h1 class="display-4">輿情關鍵字深度檢索</h1>
+    <p class="lead">全文搜尋近 15 天新聞標題，分析特定詞彙的聲量趨勢與熱門程度。</p>
+    <hr>
+  </div>
+
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-primary text-white">
+        <h3 class="h6 text-uppercase mb-0">搜尋條件設定</h3>
+      </div>
+      <div class="card-body">
+        
+        <div class="mb-4 row">
+          <label class="col-md-3 col-form-label fw-bold">關心哪個詞?</label>
+          <div class="col-md-9">
+            <input id="input_keyword" name="userkey" value="川普 拜登" class="form-control" />
+            <div class="form-text text-muted">支援多關鍵字搜尋（以空白隔開）。</div>
+          </div>
+        </div>
+
+        <div class="mb-4 row">
+          <label class="col-sm-3 col-form-label fw-bold">檢索邏輯</label>
+          <div class="col-md-9">
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" id="cond_and" value="and" name="condradio" />
+              <label class="form-check-label" for="cond_and">全部包含 (AND)</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" id="cond_or" value="or" name="condradio" checked />
+              <label class="form-check-label" for="cond_or">部分包含 (OR)</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4 row">
+          <label class="col-sm-3 col-form-label fw-bold">新聞類別</label>
+          <div class="col-md-9">
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="全部" name="cateradio" id="c_all" checked />
+              <label class="form-check-label" for="c_all">全部</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="熱門" name="cateradio" id="c_hot" />
+              <label class="form-check-label" for="c_hot">熱門</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="政治" name="cateradio" id="c_pol" />
+              <label class="form-check-label" for="c_pol">政治</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="科技" name="cateradio" id="c_tech" />
+              <label class="form-check-label" for="c_tech">科技</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="運動" name="cateradio" id="c_sport" />
+              <label class="form-check-label" for="c_sport">運動</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="社會" name="cateradio" id="c_soc" />
+              <label class="form-check-label" for="c_soc">社會</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4 row" style="display: none;">
+            <input type="hidden" id="wkradio" value="2">
+        </div>
+
+        <div class="row">
+          <div class="col-md-9 ms-auto">
+            <button type="button" id="btn_ok" class="btn btn-primary px-5 shadow-sm">執行搜尋</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-dark text-white">
+        <h3 class="h6 text-uppercase mb-0">15 天報導聲量趨勢</h3>
+      </div>
+      <div class="card-body">
+        <canvas id="keyword_time_line_chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 mb-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-success text-white">
+        <h3 class="h6 text-uppercase mb-0">新聞報導篇數</h3>
+      </div>
+      <div class="card-body">
+        <ul id="keyword_article_count" class="list-group list-group-flush"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 mb-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-info text-white">
+        <h3 class="h6 text-uppercase mb-0">關鍵字總出現次數</h3>
+      </div>
+      <div class="card-body">
+        <ul id="keyword_frequency" class="list-group list-group-flush"></ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+
+  <script>
+    $(document).ready(() => call_ajax());
+
+    $('#btn_ok').on('click', () => call_ajax());
+    $("input[name='cateradio'], input[name='condradio']").on('change', () => call_ajax());
+
+    function call_ajax() {
+      const userkey = $('#input_keyword').val();
+      const cate = $("input[name='cateradio']:checked").val();
+      const cond = $("input[name='condradio']:checked").val();
+      const weeks = $('#wkradio').val(); // 固定為 2 週
+
+      if (userkey.length < 2) {
+        alert('請輸入至少兩個字的關鍵字！');
+        return;
+      }
+
+      $.ajax({
+        type: 'POST',
+        url: '/userkeyword/api_get_top_userkey/', 
+        data: {
+          userkey: userkey,
+          cate: cate,
+          cond: cond,
+          weeks: weeks
+        },
+        success: function (received) {
+          if (received.error) {
+            alert(received.error);
+            $('#keyword_article_count').empty();
+            $('#keyword_frequency').empty();
+            if (window.trendChart) window.trendChart.destroy();
+            return;
+          }
+
+          // 1. 篇數列表
+          $('#keyword_article_count').empty();
+          for (let key in received.key_occurrence_cat) {
+            $('#keyword_article_count').append(`
+              <li class="list-group-item d-flex justify-content-between">
+                <span>${key}</span>
+                <span class="badge bg-success rounded-pill">${received.key_occurrence_cat[key]} 篇</span>
+              </li>`);
+          }
+
+          // 2. 頻率列表
+          $('#keyword_frequency').empty();
+          for (let key in received.key_freq_cat) {
+            $('#keyword_frequency').append(`
+              <li class="list-group-item d-flex justify-content-between">
+                <span>${key}</span>
+                <span class="badge bg-info rounded-pill">${received.key_freq_cat[key]} 次</span>
+              </li>`);
+          }
+
+          // 3. 繪圖
+          drawTrendChart(received.key_time_freq);
+        }
+      });
+    }
+
+    let trendChart = null;
+    function drawTrendChart(data_points) {
+      const ctx = document.getElementById('keyword_time_line_chart').getContext('2d');
+      if (trendChart) trendChart.destroy();
+
+      trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          datasets: [{
+            label: '每日報導量',
+            borderColor: '#007bff',
+            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+            data: data_points.map(p => ({ x: p.x, y: p.y })),
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          scales: {
+            xAxes: [{ 
+              type: 'time', 
+              time: { unit: 'day', displayFormats: { day: 'MM/DD' } } 
+            }],
+            yAxes: [{ ticks: { beginAtZero: true } }]
+          }
+        }
+      });
+    }
+  </script>
+{% endblock %}

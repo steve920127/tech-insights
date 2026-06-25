@@ -1,0 +1,158 @@
+{% extends 'base.html' %} 
+{% block title %} 全球焦點人物聲量觀測站 {% endblock %} 
+{% block content %}
+<div class="col-lg-12">
+  <h1>全球焦點人物聲量觀測站</h1>
+  <h3>川普、賀錦麗、拜登 人氣聲量大PK</h3>
+</div>
+
+<div class="col-lg-6 mb-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="h6 text-uppercase mb-0">排行榜(資料週期: 最近15天)</h3>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="container">
+          <h3>網路聲量</h3>
+          <p>
+            網路聲量是什麼？計算新聞報導提及的文章則數，聲量越高表示能見度越高。<br />
+            感染力（溫度）: 指的是正負面情緒新聞篇數所占之百分比。
+          </p>
+          <hr />
+          <div id="leaderboardDisplay"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="col-lg-6 mb-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="h6 text-uppercase mb-0">聲量分布情況</h3>
+    </div>
+    <div class="card-body">
+      <h3>依據新聞類別統計網路聲量</h3>
+      <p>在哪一類別的新聞中被報導最多篇?</p>
+      <hr />
+      <canvas id="pkBarChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="col-lg-12 mb-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="h6 text-uppercase mb-0">聲量變化比較</h3>
+    </div>
+    <div class="card-body">
+      <h3>依據時間顯示總聲量的變化</h3>
+      <p>在哪個時間點被新聞報導最多?</p>
+      <hr />
+      <canvas id="pkLineChart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %} 
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+
+<script>
+  call_ajax();
+
+  function call_ajax() {
+    $.ajax({
+      type: "POST",
+      url: "api_get_taipei_mayor_data/", // 改用相對路徑，跟隨首頁網址
+      data: {}, 
+      success: function (received) {
+        const list_freq_daily_line_chart = received["list_freq_daily_line_chart"];
+        const list_pkNames = received["list_pkNames"];
+        const list_photos = received["list_photos"];
+        const list_freq_news_category = received["list_freq_news_category"];
+        const list_categories = received["list_category"];
+        const list_sentiInfo = received["list_sentiInfo"];
+        const list_total_articles = received["list_total_articles"];
+        const list_total_frequency = received["list_total_frequency"];
+        const list_colors = received["list_colors"];
+
+        displayLeaderboard(list_pkNames, list_sentiInfo, list_photos, list_freq_news_category, list_total_articles, list_total_frequency);
+        drawBarChart(list_pkNames, list_freq_news_category, list_colors, list_categories);
+        drawLineChart(list_pkNames, list_freq_daily_line_chart, list_colors);
+      },
+    }); 
+  } 
+
+  function displayLeaderboard(list_pkNames, list_sentiInfo, list_photos, list_freq_news_category, list_total_articles, list_total_frequency) {
+    const textColor = ["text-danger", "text-secondary", "text-primary"]; 
+    const new_div = document.createElement("div"); 
+    
+    for (let i = 0; i < list_pkNames.length; i++) {
+      let senti_str = ""; 
+      for (let j = 0; j <= 2; j++) {
+        senti_str += `<span class="${textColor[j]}">${list_sentiInfo[i][j]}%</span> `;
+      }
+    
+      let html_snippet = `<div class="row align-items-center">
+                              <div class="col-md-3">
+                                  <img class="img-fluid rounded-circle mb-3" src="${list_photos[i]}" style="width: 90px; height: 90px; object-fit: cover;">
+                              </div>
+                              <div class="col-md-9">
+                                  <h4>${list_pkNames[i]}</h4>
+                                  <p class="mb-1">總聲量: <strong>${list_total_articles[i]}</strong> 篇</p>
+                                  <p class="mb-1">輿情溫度: ${senti_str} (正, 中, 負)</p>
+                              </div>
+                          </div>
+                          <hr>`;
+      new_div.innerHTML += html_snippet;
+    } 
+    document.getElementById("leaderboardDisplay").appendChild(new_div);
+  } 
+
+  function drawBarChart(list_pkNames, list_freq_news_category, list_colors, list_categories) {
+    const chartElem = document.getElementById("pkBarChart");
+    let pkDataToDraw = [];
+    for (let i = 0; i < list_pkNames.length; i++) {
+      pkDataToDraw.push({
+        label: list_pkNames[i], 
+        backgroundColor: list_colors[i],
+        data: list_freq_news_category[i], 
+        borderWidth: 1,
+      });
+    }
+    new Chart(chartElem, {
+      type: "bar",
+      data: { labels: list_categories, datasets: pkDataToDraw },
+      options: { legend: { display: true } }
+    });
+  }
+
+  function drawLineChart(list_pkNames, list_freq_daily_line_chart, list_colors) {
+    const lineChartElem = document.getElementById("pkLineChart").getContext("2d");
+    let pkDataToDraw = [];
+    for (let i = 0; i < list_pkNames.length; i++) {
+      pkDataToDraw.push({
+        label: list_pkNames[i], 
+        borderColor: list_colors[i], 
+        borderWidth: 2,
+        backgroundColor: "transparent", 
+        fill: false,
+        data: list_freq_daily_line_chart[i], 
+      });
+    }
+    new Chart(lineChartElem, {
+      type: "line",
+      data: { datasets: pkDataToDraw },
+      options: {
+        scales: {
+          xAxes: [{ type: "time", time: { unit: "day", displayFormats: { day: "MM/DD" } } }],
+          yAxes: [{ ticks: { beginAtZero: true }, scaleLabel: { display: true, labelString: "篇數" } }]
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends 'base.html' %} 
+
+{% block title %} 熱門命名實體 (NER) 分析 {% endblock %} 
+
+{% block content %}
+<div class="col-lg-12">
+  <h1 class="display-4">{{ target_name|default:"熱門實體" }} 深度分析</h1>
+  <p class="lead">利用 NLP 技術從近 15 天新聞中提取關鍵人物、組織、地點與作品。</p>
+  <hr>
+</div>
+
+<div class="col-lg-6 mb-5">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h3 class="h6 text-uppercase mb-0">分析參數設定</h3>
+    </div>
+    <div class="card-body">
+      
+      <div class="mb-4 row">
+        <label class="col-sm-3 col-form-label fw-bold">實體類型</label>
+        <div class="col-md-9">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" value="nr" name="nerradio" id="nernr" checked />
+            <label class="form-check-label" for="nernr">人名 (nr)</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" value="ns" name="nerradio" id="nerns" />
+            <label class="form-check-label" for="nerns">地名 (ns)</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" value="nt" name="nerradio" id="nernt" />
+            <label class="form-check-label" for="nernt">組織 (nt)</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" value="nw" name="nerradio" id="nernw" />
+            <label class="form-check-label" for="nernw">作品 (nw)</label>
+          </div>
+          <div class="form-text text-muted">選擇您想從 15 天新聞中辨識出的實體種類。</div>
+        </div>
+      </div>
+
+      <div class="mb-4 row">
+        <label class="col-sm-3 col-form-label fw-bold">新聞類別</label>
+        <div class="col-md-9">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" value="熱門" name="cateradio" id="cate_hot" checked />
+            <label class="form-check-label" for="cate_hot">熱門</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" value="政治" name="cateradio" id="cate0" />
+            <label class="form-check-label" for="cate0">政治</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" value="科技" name="cateradio" id="cate1" />
+            <label class="form-check-label" for="cate1">科技</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" value="運動" name="cateradio" id="cate2" />
+            <label class="form-check-label" for="cate2">運動</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" value="社會" name="cateradio" id="cate8" />
+            <label class="form-check-label" for="cate8">社會</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-4 row">
+        <label class="col-md-3 col-form-label fw-bold">顯示個數</label>
+        <div class="col-md-9">
+          <input type="number" id="topk_keys" value="20" class="form-control w-50" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-9 ms-auto">
+          <button type="button" id="btn_ok" class="btn btn-primary px-5 shadow-sm">分析數據</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="col-lg-6 mb-5">
+  <div class="card shadow-sm h-100">
+    <div class="card-header bg-dark text-white">
+      <h3 class="h6 text-uppercase mb-0">實體文字雲圖</h3>
+    </div>
+    <div class="card-body d-flex justify-content-center align-items-center" style="min-height: 350px;">
+      <div id="cloud"></div>
+    </div>
+  </div>
+</div>
+
+<div class="col-lg-6 mb-5">
+  <div class="card shadow-sm">
+    <div class="card-header bg-success text-white">
+      <h3 class="h6 text-uppercase mb-0">實體出現頻率圖</h3>
+    </div>
+    <div class="card-body">
+      <canvas id="mychart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="col-lg-6 mb-5">
+  <div class="card shadow-sm">
+    <div class="card-header bg-info text-white">
+      <h3 class="h6 text-uppercase mb-0">實體排行明細</h3>
+    </div>
+    <div class="card-body">
+      <ul id="topkeys" class="list-group list-group-flush"></ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.4.11/d3.min.js"></script>
+<script src="https://cdn.rawgit.com/jasondavies/d3-cloud/v1.2.1/build/d3.layout.cloud.js"></script>
+
+<script>
+  // 初始化載入
+  $(document).ready(() => call_ajax());
+  
+  // 監聽按鈕與選擇變更
+  $('#btn_ok').on('click', () => call_ajax());
+  $("input[name='cateradio'], input[name='nerradio']").on('change', () => call_ajax());
+
+  function call_ajax() {
+    const ner_value = $("input[name='nerradio']:checked").val();
+    const cate = $("input[name='cateradio']:checked").val();
+    const topk = $('#topk_keys').val();
+
+    $.ajax({
+      type: 'POST',
+      url: '/topner/api_get_ner_topword/', 
+      data: { news_category: cate, topk: topk, ner_value: ner_value },
+      success: function (received) {
+        $('#topkeys').empty();
+        $('#cloud').empty();
+
+        if (!received.data || received.data.wf_pairs.length == 0) {
+          $('#cloud').append('<h4 class="text-muted">本週期無相關實體數據</h4>');
+          return;
+        }
+
+        showChart(received.data.data_barchart);
+        showTopKeys(received.data.wf_pairs);
+        drawCloud(received.data.data_cloud, '#cloud');
+      }
+    });
+  }
+
+  function showTopKeys(items) {
+    items.forEach((item, i) => {
+      $('#topkeys').append(`
+        <li class="list-group-item d-flex justify-content-between">
+          <span><strong>${i+1}.</strong> ${item[0]}</span>
+          <span class="badge bg-primary rounded-pill">${item[1]} 次</span>
+        </li>`);
+    });
+  }
+
+  function showChart(chart_data) {
+    if (window.nerChart) window.nerChart.destroy();
+    const ctx = document.getElementById('mychart').getContext('2d');
+    window.nerChart = new Chart(ctx, {
+      type: 'horizontalBar',
+      data: {
+        labels: chart_data.labels,
+        datasets: [{
+          label: chart_data.category + ' 頻率',
+          data: chart_data.values,
+          backgroundColor: 'rgba(54, 162, 235, 0.6)'
+        }]
+      },
+      options: { scales: { xAxes: [{ ticks: { beginAtZero: true } }] } }
+    });
+  }
+
+  function drawCloud(words, element_id) {
+    const width = 400, height = 350;
+    d3.layout.cloud().size([width, height]).words(words).padding(5).rotate(() => 0)
+      .font('Impact').fontSize(d => d.size).on('end', draw).start();
+
+    function draw(words) {
+      const fill = d3.scale.category20();
+      d3.select(element_id).append('svg').attr('width', width).attr('height', height)
+        .append('g').attr('transform', `translate(${width/2},${height/2})`)
+        .selectAll('text').data(words).enter().append('text')
+        .style('font-size', d => d.size + 'px').style('font-family', 'Impact')
+        .style('fill', (d, i) => fill(i)).attr('text-anchor', 'middle')
+        .attr('transform', d => `translate(${d.x},${d.y})rotate(${d.rotate})`)
+        .text(d => d.text);
+    }
+  }
+</script>
+{% endblock %}

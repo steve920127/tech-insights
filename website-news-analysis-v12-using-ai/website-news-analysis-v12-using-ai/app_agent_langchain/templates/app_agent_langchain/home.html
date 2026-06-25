@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+        /* Chat area: fixed height and scroll for long conversations */
+        .chat-box {
+            height: 550px;
+            overflow-y: auto;
+            border: 1px solid #ced4da;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+        .message-row { margin-bottom: 15px; display: flex; }
+        .message-row.user { justify-content: flex-end; }
+        .message-row.bot { justify-content: flex-start; }
+        .message-row { animation: fadeInUp 0.2s ease-out; }
+        
+        .msg {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 15px;
+            line-height: 1.6;
+            font-size: 1.05rem;
+        }
+        /* 科技藍風格配色 */
+        .user .msg { background-color: #0d6efd; color: white; border-bottom-right-radius: 0; box-shadow: 0 2px 4px rgba(13, 110, 253, 0.2); }
+        .bot .msg { background-color: white; border: 1px solid #dee2e6; border-bottom-left-radius: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        .prompt-btn {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            font-size: 0.9rem;
+        }
+        .prompt-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-dark text-white rounded shadow-sm">
+                <h2 class="h4 mb-0 fw-bold">
+                    <i class="bi bi-link-45deg text-primary me-2"></i>全球科技與 AI 產業智能代理 
+                    <span class="badge bg-primary ms-2 fs-6 border border-light">LangChain 記憶引擎版</span>
+                </h2>
+                <button id="clear-btn" class="btn btn-outline-light btn-sm fw-bold">
+                    <i class="bi bi-eraser-fill me-1"></i>清除對話記憶
+                </button>
+            </div>
+            
+            <div id="chat-box" class="chat-box mb-3 shadow-sm">
+                <div class="message-row bot">
+                    <div class="msg">
+                        <strong class="text-primary"><i class="bi bi-memory me-1"></i>LangChain 記憶模組已啟動！</strong><br>
+                        您好！我是升級版的科技產業助理。我現在具備了<strong>「多輪上下文記憶」</strong>功能，您可以在對話中用代名詞（如：那這家公司最新的產品呢？）來追問上一句話的內容喔！
+                    </div>
+                </div>
+            </div>
+
+            <form id="chat-form" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="text" id="user-input" class="form-control form-control-lg border-primary shadow-sm" placeholder="輸入您的科技情報檢索指令... 支援多輪對話記憶" autocomplete="off" required>
+                <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm" id="send-btn"><i class="bi bi-send-fill me-1"></i>發送指令</button>
+            </form>
+
+            <div class="mt-4 p-4 border rounded bg-white shadow-sm text-secondary">
+                <h5 class="text-dark fw-bold border-bottom pb-2"><i class="bi bi-gear-fill me-2 text-primary"></i>系統運作架構 (第二階段：LangChain 代理人)</h5>
+                <p class="small text-muted">
+                    本系統是一個結合「<strong>Django Session 記憶機制</strong>」與「<strong>LangChain Tool-Calling Agent 架構</strong>」的智能助理。<br>
+                    運作特色：當您輸入指令時，LangChain 會結合您的<strong>歷史對話上下文</strong>理解題意，自動判定並呼叫後端所封裝的科技數據庫工具（Tools），獲取原始數據後，再使用 LLM 轉譯成專業分析報告。
+                </p>
+
+                <h6 class="mt-4 text-dark fw-bold"><i class="bi bi-lightbulb-fill text-warning"></i> 科技產業測試提示詞（點擊可快速載入指令）</h6>
+                <div id="prompt-buttons" class="mt-3">
+                    <div class="mb-3">
+                        <small class="text-primary fw-bold d-block mb-2">🌐 即時情報搜集 (Tool: <code>search_and_read_web</code>)</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-dark btn-sm prompt-btn text-start">請上網搜尋目前「輝達 (Nvidia)」最新的 AI 晶片發表動態，並給我參考連結。</button>
+                            <button class="btn btn-outline-dark btn-sm prompt-btn text-start">請查一下近期「OpenAI」發布了什麼新模型？也要給我參考連結。</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-primary fw-bold d-block mb-2">📊 產業熱點排行 (Tools: <code>get_top_keywords</code>, <code>get_top_persons</code>)</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-primary btn-sm prompt-btn text-start">列出目前「科技」類別新聞中最熱門的前 3 個關鍵字。</button>
+                            <button class="btn btn-outline-primary btn-sm prompt-btn text-start">幫我查詢最近科技新聞中，最常跟「黃仁勳」一起被提到的人物有誰？</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-primary fw-bold d-block mb-2">🔗 供應鏈與技術關聯分析 (Tool: <code>get_keyword_correlation</code>)</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-secondary btn-sm prompt-btn text-start">分析「台積電」與「人工智慧」之間的聲量關聯度。</button>
+                            <button class="btn btn-outline-secondary btn-sm prompt-btn text-start">請幫我查一下「微軟 (Microsoft)」這個詞通常跟哪些字一起出現在文章裡？</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-primary fw-bold d-block mb-2">📰 內部資料庫溯源 (Tool: <code>get_latest_article_by_keyword</code>)</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-success btn-sm prompt-btn text-start">請從資料庫中找出關於「AI 伺服器」的最新一篇新聞，列出日期並摘要內容。</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-primary fw-bold d-block mb-2">📄 讀取本地報告分析 (Tool: <code>read_local_document</code>)</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-dark btn-sm prompt-btn text-start">分析知識庫中的 tech_trend_report.md，總結核心亮點與市場預期。</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-primary fw-bold d-block mb-2">💾 複合任務與存檔 (Tool: <code>save_report_to_file</code>)</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-primary btn-sm prompt-btn text-start">【複合任務】找出關於「半導體」的最新新聞摘要內容，接著將這份摘要存成報告檔案。</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-primary fw-bold d-block mb-2">🧠 連續追問記憶測試 (Memory Capability)</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-info btn-sm prompt-btn text-start">剛剛提到的那家公司，他們主要的競爭對手是誰？</button>
+                            <button class="btn btn-outline-info btn-sm prompt-btn text-start">最後，根據我們剛剛這一連串的對話，用 50 個字以內總結重點。</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('user-input');
+    const chatBox = document.getElementById('chat-box');
+    const sendBtn = document.getElementById('send-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    function appendMessage(sender, text) {
+        const row = document.createElement('div');
+        row.className = `message-row ${sender}`;
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'msg';
+        
+        if (sender === 'bot') {
+            msgDiv.innerHTML = marked.parse(text);
+        } else {
+            msgDiv.textContent = text;
+        }
+        
+        row.appendChild(msgDiv);
+        chatBox.appendChild(row);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // 範例按鈕點擊後自動填入輸入框，並可選擇直接送出
+    document.querySelectorAll('.prompt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            input.value = btn.innerText;
+            input.focus();
+        });
+    });
+
+    // 發送對話訊息
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+
+        appendMessage('user', text);
+        input.value = '';
+        sendBtn.disabled = true;
+
+        const loadingId = 'loading-' + Date.now();
+        const loadingRow = document.createElement('div');
+        loadingRow.id = loadingId;
+        loadingRow.className = `message-row bot`;
+        loadingRow.innerHTML = `<div class="msg text-muted"><em><i class="bi bi-cpu me-1"></i>LangChain 代理人推理與搜尋中...</em></div>`;
+        chatBox.appendChild(loadingRow);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            const formData = new FormData();
+            formData.append('message', text);
+
+            const response = await fetch('', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken },
+                body: formData
+            });
+
+            const data = await response.json();
+            document.getElementById(loadingId).remove();
+            
+            if (data.error) {
+                appendMessage('bot', `**系統錯誤：** ${data.error}`);
+            } else {
+                appendMessage('bot', data.reply);
+            }
+        } catch (error) {
+            document.getElementById(loadingId).remove();
+            appendMessage('bot', `**連線失敗：** ${error}`);
+        } finally {
+            sendBtn.disabled = false;
+        }
+    });
+
+    // 清除記憶機制
+    clearBtn.addEventListener('click', async () => {
+        if (!confirm('您確定要清除這段對話記憶嗎？Agent 將會忘記我們剛剛聊的所有內容喔！')) return;
+        
+        const formData = new FormData();
+        formData.append('action', 'clear');
+
+        const response = await fetch('', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken },
+            body: formData
+        });
+        const data = await response.json();
+        
+        chatBox.innerHTML = '';
+        appendMessage('bot', data.reply);
+    });
+</script>
+{% endblock %}

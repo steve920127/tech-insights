@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}專案全貌導覽 | 輿情大數據系統{% endblock %}
+
+{% block extra_css %}
+<style>
+    .portal-hero {
+        background: linear-gradient(120deg, #2b5876 0%, #4e4376 100%);
+        color: white;
+        padding: 4rem 0;
+        border-radius: 0 0 2rem 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .module-card {
+        border: none;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        height: 100%;
+        border-top: 4px solid #dee2e6;
+    }
+    .module-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .icon-box {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    .system-pipeline {
+        background: #f8f9fa;
+        border-left: 5px solid #4e4376;
+        padding: 2rem;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="portal-hero mb-5 px-3 text-center">
+    <div class="container">
+        <span class="badge bg-light text-dark mb-3 px-3 py-2 rounded-pill fw-bold">Business Intelligence & Big Data Analytics</span>
+        <h1 class="display-4 fw-bold mb-3">新聞輿情大數據分析系統</h1>
+        <p class="lead w-75 mx-auto opacity-75">
+            這是一門整合了自然語言處理 (NLP)、網頁爬蟲、深度學習與生成式 AI 的完整專案。本系統涵蓋了從底層數據收集，到高階 AI 決策輔助的全方位商業智慧應用。
+        </p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold border-bottom pb-2 mb-4"><i class="bi bi-grid-fill text-primary me-2"></i>全系統模組導覽</h2>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        
+        <div class="col">
+            <div class="module-card border-top-primary p-4">
+                <div class="icon-box bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-bar-chart-fill"></i>
+                </div>
+                <h5 class="fw-bold">1. 基礎輿情與熱度分析</h5>
+                <p class="text-muted small mb-0">包含「熱門關鍵詞」、「熱門人物排行」與「命名實體辨識 (NER)」。利用 TF-IDF 技術快速抓出每日新聞焦點與核心實體。</p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="module-card border-top-success p-4">
+                <div class="icon-box bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-diagram-2-fill"></i>
+                </div>
+                <h5 class="fw-bold">2. 進階檢索與關聯分析</h5>
+                <p class="text-muted small mb-0">包含「自訂關鍵詞檢索」、「共現性關聯矩陣」及「正負面情緒趨勢」。幫助使用者挖掘隱藏在字裡行間的網路關聯。</p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="module-card border-top-danger p-4">
+                <div class="icon-box bg-danger bg-opacity-10 text-danger">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </div>
+                <h5 class="fw-bold">3. 專題時事觀測站</h5>
+                <p class="text-muted small mb-0">針對特定議題（如：台北市長選情、特定政治人物聲量）打造專屬儀表板，即時監控特定事件的輿論走向。</p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="module-card border-top-warning p-4">
+                <div class="icon-box bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-file-earmark-text-fill"></i>
+                </div>
+                <h5 class="fw-bold">4. SQLAlchemy 與 LLM 報告</h5>
+                <p class="text-muted small mb-0">導入關聯式資料庫結構，並利用大型語言模型 (LLM) 針對檢索結果自動生成人類可讀的「輿情摘要報告」。</p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="module-card border-top-info p-4">
+                <div class="icon-box bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-film"></i>
+                </div>
+                <h5 class="fw-bold">5. 深度學習分類 (DL)</h5>
+                <p class="text-muted small mb-0">捨棄傳統字典法，升級使用基於 Transformers 架構的 BERT 模型，對影視與產品評論進行高精準度的屬性情緒分類 (ABSA)。</p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="module-card border-top-dark p-4">
+                <div class="icon-box bg-dark bg-opacity-10 text-dark">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <h5 class="fw-bold">6. Agentic AI & RAG 引擎</h5>
+                <p class="text-muted small mb-0">本專案最前沿技術。整合 LangGraph 打造具備工具呼叫、自主思考的 AI 代理人，並結合 FAISS 向量資料庫實現財報問答。</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 🌟 Data to AI 系統工程管線 (升級版) 🌟 -->
+<div class="card shadow-sm border-0 border-start border-4 border-primary mb-5">
+    <div class="card-body p-4 p-md-5">
+        <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-diagram-3-fill text-primary me-2"></i>Data to AI: 系統工程管線</h4>
+
+        <!-- 五步驟管線區 -->
+        <div class="row align-items-start text-center g-2 position-relative z-1 mt-4">
+            
+            <!-- Step 1 -->
+            <div class="col-12 col-md px-2 mb-4 mb-md-0">
+                <div class="d-inline-flex align-items-center justify-content-center bg-secondary bg-opacity-10 text-secondary rounded-circle mb-3" style="width: 65px; height: 65px;">
+                    <i class="bi bi-cloud-arrow-down-fill fs-2"></i>
+                </div>
+                <h6 class="fw-bold mb-2">1. 資料獲取</h6>
+                <p class="text-muted small mb-0">Scrapy / Selenium<br>網頁爬蟲</p>
+            </div>
+
+            <!-- Arrow 1 -->
+            <div class="col-auto d-none d-md-flex align-items-center mt-3 text-muted">
+                <i class="bi bi-chevron-double-right fs-4 opacity-50"></i>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="col-12 col-md px-2 mb-4 mb-md-0">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 65px; height: 65px;">
+                    <i class="bi bi-funnel-fill fs-2"></i>
+                </div>
+                <h6 class="fw-bold mb-2">2. 清洗與處理</h6>
+                <p class="text-muted small mb-0">Pandas / Jieba<br>(NLP 處理)</p>
+            </div>
+
+            <!-- Arrow 2 -->
+            <div class="col-auto d-none d-md-flex align-items-center mt-3 text-muted">
+                <i class="bi bi-chevron-double-right fs-4 opacity-50"></i>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="col-12 col-md px-2 mb-4 mb-md-0">
+                <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-3" style="width: 65px; height: 65px;">
+                    <i class="bi bi-database-fill fs-2"></i>
+                </div>
+                <h6 class="fw-bold mb-2">3. 儲存與檢索</h6>
+                <p class="text-muted small mb-0">SQLite / FAISS<br>SQLAlchemy</p>
+            </div>
+
+            <!-- Arrow 3 -->
+            <div class="col-auto d-none d-md-flex align-items-center mt-3 text-muted">
+                <i class="bi bi-chevron-double-right fs-4 opacity-50"></i>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="col-12 col-md px-2 mb-4 mb-md-0">
+                <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3" style="width: 65px; height: 65px;">
+                    <i class="bi bi-robot fs-2"></i>
+                </div>
+                <h6 class="fw-bold mb-2">4. AI 推論</h6>
+                <p class="text-muted small mb-0">BERT / Gemini<br>LangChain</p>
+            </div>
+
+            <!-- Arrow 4 -->
+            <div class="col-auto d-none d-md-flex align-items-center mt-3 text-muted">
+                <i class="bi bi-chevron-double-right fs-4 opacity-50"></i>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="col-12 col-md px-2 mb-4 mb-md-0">
+                <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-circle mb-3" style="width: 65px; height: 65px;">
+                    <i class="bi bi-bar-chart-fill fs-2"></i>
+                </div>
+                <h6 class="fw-bold mb-2">5. 視覺化展示</h6>
+                <p class="text-muted small mb-0">Django / Chart.js<br>Bootstrap 5</p>
+            </div>
+
+        </div>
+
+        <!-- 延伸展示按鈕區 (獨立出來才不會破壞管線排版) -->
+        <div class="text-center mt-5 pt-4 border-top">
+            <h6 class="text-muted small fw-bold mb-3">想要探索系統的動態互動能力嗎？</h6>
+            <!-- 請將 href 換成你實際的 Vue 展示頁面網址 -->
+            <a href="{% url 'frontend_demo' %}" class="btn btn-outline-success btn-lg rounded-pill px-5 fw-bold shadow-sm">
+                <i class="bi bi-code-square me-2"></i> 體驗 Vue.js 前端分離動態架構
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

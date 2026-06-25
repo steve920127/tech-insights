@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Agentic RAG 科技產業分析 | 輿情分析平台
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Tech Premium Styling and Color Palette */
+    .agentic-title-card {
+        /* 充滿科技感的深色漸層背景 */
+        background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    .tool-badge {
+        font-size: 0.8rem;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-weight: bold;
+        background-color: #212529;
+        color: #0dcaf0;
+        border: 1px solid #0dcaf0;
+    }
+    .tool-item {
+        border-left: 4px solid #0dcaf0;
+        padding-left: 12px;
+        margin-bottom: 15px;
+        background-color: #f8f9fa;
+        padding: 10px;
+        border-radius: 0 8px 8px 0;
+    }
+    .tool-title {
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 4px;
+    }
+    .tool-desc {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 6px;
+    }
+    
+    /* Chat Area */
+    .chat-container {
+        height: 550px;
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        background-color: #f8f9fa;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    /* Message Bubbles */
+    .message-row { display: flex; width: 100%; margin-bottom: 5px; }
+    .message-row.user-row { justify-content: flex-end; }
+    .message-row.agent-row { justify-content: flex-start; }
+    
+    .chat-bubble {
+        max-width: 80%;
+        padding: 12px 18px;
+        border-radius: 16px;
+        font-size: 1rem;
+        line-height: 1.6;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .user-bubble {
+        background-color: #0d6efd;
+        color: #ffffff;
+        border-bottom-right-radius: 4px;
+    }
+    .agent-bubble {
+        background-color: #ffffff;
+        color: #212529;
+        border: 1px solid #dee2e6;
+        border-bottom-left-radius: 4px;
+    }
+    .agent-bubble p:last-child { margin-bottom: 0; }
+    .agent-bubble ul, .agent-bubble ol { padding-left: 20px; }
+    .agent-bubble hr { margin: 10px 0; border-color: #dee2e6; }
+    
+    /* Suggested Questions Buttons */
+    .suggested-btn {
+        font-size: 0.85rem;
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        background-color: #ffffff;
+        color: #495057;
+        transition: all 0.2s ease;
+        padding: 6px 14px;
+        margin-right: 8px;
+        margin-bottom: 8px;
+        text-align: left;
+    }
+    .suggested-btn:hover {
+        background-color: #e9ecef;
+        border-color: #0dcaf0;
+        color: #000;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    /* Thinking Loader */
+    .thinking-indicator {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 15px;
+        background-color: #e9ecef;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        color: #495057;
+        width: fit-content;
+        align-self: flex-start;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        font-weight: bold;
+    }
+    .thinking-dot {
+        width: 6px;
+        height: 6px;
+        background-color: #0dcaf0;
+        border-radius: 50%;
+        animation: pulse 1.2s infinite ease-in-out;
+    }
+    .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(0.6); opacity: 0.4; }
+        50% { transform: scale(1.2); opacity: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="col-lg-12 mb-3">
+    <div class="card agentic-title-card p-4">
+        <h2 class="m-0 fw-bold"><i class="bi bi-cpu-fill text-info me-2"></i>Tech Insights 科技產業分析代理</h2>
+        <p class="mb-0 mt-2 opacity-75">
+            結合 RAG 語意檢索與 Agent 自主決策（ReAct）架構，專注於半導體、AI 供應鏈與科技巨頭動態的頂級智能分析師。
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-dark h-100">
+            <div class="card-header bg-dark text-white fw-bold"><i class="bi bi-tools text-info me-2"></i>Agent 專屬工具箱 (Toolbox)</div>
+            <div class="card-body">
+                <p class="text-muted small fw-bold">
+                    這款 Agent 能夠精準解讀您的意圖，並自主判斷何時調用以下工具，甚至會規劃多次的決策路徑來交叉佐證數據：
+                </p>
+                
+                <div class="tool-item">
+                    <div class="tool-title"><i class="bi bi-database-fill text-info me-1"></i>產業情報語意檢索</div>
+                    <span class="tool-badge mb-1 d-inline-block">search_financial_news</span>
+                    <div class="tool-desc">
+                        使用高維度向量模型進行語意檢索，比對 SQLite 資料庫中的新聞分塊，並整合特徵關鍵字（如：天璣9400、2奈米、CoWoS）進行加權。
+                    </div>
+                </div>
+                
+                <div class="tool-item">
+                    <div class="tool-title"><i class="bi bi-funnel-fill text-info me-1"></i>分類快速 SQL 檢索</div>
+                    <span class="tool-badge mb-1 d-inline-block">list_news_by_category</span>
+                    <div class="tool-desc">
+                        當提問屬於清單查詢時，Agent 會繞過向量搜尋，直接下達 SQL 指令精準過濾特定產業類別（如：IC設計、晶圓代工）。
+                    </div>
+                </div>
+                
+                <div class="tool-item">
+                    <div class="tool-title"><i class="bi bi-calculator-fill text-info me-1"></i>科技股估值與市場預測</div>
+                    <span class="tool-badge mb-1 d-inline-block">calculate_stock_target_price</span>
+                    <div class="tool-desc">
+                        提供科學的每股盈餘 (EPS) 與合理本益比相乘算術，防止模型自行心算時產生數字幻覺與偏差。
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="d-grid">
+                    <a href="{% url 'app_rag_agent:clear_chat' %}" class="btn btn-outline-danger btn-sm fw-bold">
+                        <i class="bi bi-trash3-fill"></i> 清除並重置沙盤推演
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-info h-100">
+            <div class="card-header bg-info text-dark d-flex justify-content-between align-items-center fw-bold">
+                <span><i class="bi bi-terminal-fill me-1"></i> 科技戰情對話視窗</span>
+                <span class="badge bg-dark text-info border border-info">代理人 + RAG 雙擎運算</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <div class="chat-container flex-grow-1 mb-3" id="chatContainer">
+                    {% if not chat_history %}
+                        <div class="text-center my-auto text-muted">
+                            <i class="bi bi-robot display-1 mb-3 d-block text-info opacity-50"></i>
+                            <h5 class="fw-bold text-dark">您好！我是您的 Tech Insights 產業助理</h5>
+                            <p class="small">您可以詢問我有關於 AI 發展、半導體供應鏈（如台積電、聯發科）動態，或讓我為您調用估值工具並交叉比對市場新聞。</p>
+                        </div>
+                    {% else %}
+                        {% for msg in chat_history %}
+                            <div class="message-row {% if msg.role == 'user' %}user-row{% else %}agent-row{% endif %}">
+                                <div class="chat-bubble {% if msg.role == 'user' %}user-bubble{% else %}agent-bubble{% endif %}" 
+                                     data-raw-content="{{ msg.text|escapejs }}">
+                                    {% if msg.role == 'user' %}
+                                        {{ msg.text }}
+                                    {% else %}
+                                        {{ msg.text|linebreaksbr }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="thinking-indicator" id="thinkingIndicator">
+                        <div class="thinking-dot"></div>
+                        <div class="thinking-dot"></div>
+                        <div class="thinking-dot"></div>
+                        <span>Agent 正在調用工具並分析數據中...</span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <p class="text-dark small mb-2 fw-bold"><i class="bi bi-lightning-charge-fill text-warning"></i> 戰術指令示範（點擊自動輸入）：</p>
+                    <div class="d-flex flex-wrap">
+                        <button class="btn suggested-btn fw-bold" onclick="sendSuggested('幫我查聯發科最新發表的晶片特色是什麼？')">
+                            1. 語意檢索：聯發科晶片特色
+                        </button>
+                        <button class="btn suggested-btn fw-bold" onclick="sendSuggested('請幫我整理資料庫中所有屬於『IC設計』類別的新聞連結。')">
+                            2. SQL 精準過濾：IC設計類別情報
+                        </button>
+                        <button class="btn suggested-btn fw-bold" onclick="sendSuggested('外資今天調高了台積電的目標價。如果我們預估台積電 2026 年的 EPS 為 50 元，且給予合理本益比 25 倍計算，合理股價是多少？這跟新聞裡外資調升後的目標價相比如何？')">
+                            3. 複合決策：台積電目標價試算與新聞比對 (強烈推薦!)
+                        </button>
+                        <button class="btn suggested-btn fw-bold text-danger" onclick="sendSuggested('請問今天台北的天氣如何？適合出門嗎？')">
+                            4. 防禦測試：無關工具之安全拒答
+                        </button>
+                    </div>
+                </div>
+                
+                <form id="chatForm">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="text" id="userInput" class="form-control form-control-lg border-info" placeholder="請輸入科技產業情報問題..." autocomplete="off" required>
+                        <button class="btn btn-info text-white fw-bold px-4" type="submit" id="sendBtn">
+                            <i class="bi bi-send-fill"></i> 執行分析
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-4 p-3 rounded-3 shadow-sm border" style="background:#f8f9fa;">
+                    <h6 class="mb-2 fw-bold text-dark"><i class="bi bi-info-circle-fill text-primary me-1"></i>關於 Agentic RAG 運作機制</h6>
+                    <p class="mb-2 small text-muted">這個專案結合了「RAG（檢索增強式生成）」與「智能代理人」兩種技術，提供一個可查詢科技新聞、計算估值、並以安全策略回應的互動式情報平台。</p>
+                    <a href="{% url 'app_rag_agent:app_intro' %}" class="btn btn-outline-dark btn-sm fw-bold">深入了解底層架構</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script>
+    // Scroll chat window to bottom
+    function scrollToBottom() {
+        const chatContainer = document.getElementById('chatContainer');
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+    
+    // Parse markdown in all loaded agent bubbles
+    function parseAllMarkdown() {
+        document.querySelectorAll('.agent-bubble').forEach(bubble => {
+            // If the element has raw content in the attribute, use that
+            const rawContent = bubble.getAttribute('data-raw-content');
+            if (rawContent) {
+                // Decode string escaped for JS
+                const decoded = eval("'" + rawContent.replace(/'/g, "\\'") + "'");
+                bubble.innerHTML = marked.parse(decoded);
+            }
+        });
+    }
+    
+    // Handle Suggested Questions
+    function sendSuggested(questionText) {
+        document.getElementById('userInput').value = questionText;
+        submitChatForm();
+    }
+    
+    // Form submit logic
+    function submitChatForm() {
+        const inputField = document.getElementById('userInput');
+        const userMsg = inputField.value.trim();
+        if (!userMsg) return;
+        
+        // Disable input and button
+        inputField.value = '';
+        inputField.disabled = true;
+        document.getElementById('sendBtn').disabled = true;
+        
+        // Remove empty state text if it exists
+        const emptyState = document.querySelector('.chat-container .text-center');
+        if (emptyState) {
+            emptyState.remove();
+        }
+        
+        // Append user bubble to DOM
+        const chatContainer = document.getElementById('chatContainer');
+        const userRow = document.createElement('div');
+        userRow.className = 'message-row user-row';
+        userRow.innerHTML = `<div class="chat-bubble user-bubble">${escapeHtml(userMsg)}</div>`;
+        // Insert before the loading indicator
+        chatContainer.insertBefore(userRow, document.getElementById('thinkingIndicator'));
+        scrollToBottom();
+        
+        // Show thinking loader
+        const loader = document.getElementById('thinkingIndicator');
+        loader.style.display = 'flex';
+        scrollToBottom();
+        
+        // Send AJAX POST
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const formData = new FormData();
+        formData.append('message', userMsg);
+        formData.append('csrfmiddlewaretoken', csrfToken);
+        
+        fetch('{% url "app_rag_agent:chat_view" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Hide thinking loader
+            loader.style.display = 'none';
+            
+            // Append agent bubble
+            const agentRow = document.createElement('div');
+            agentRow.className = 'message-row agent-row';
+            
+            if (data.status === 'success') {
+                const parsedHtml = marked.parse(data.answer);
+                agentRow.innerHTML = `<div class="chat-bubble agent-bubble">${parsedHtml}</div>`;
+            } else {
+                agentRow.innerHTML = `<div class="chat-bubble agent-bubble text-danger bg-danger-subtle"><i class="bi bi-exclamation-triangle-fill"></i> ${data.message}</div>`;
+            }
+            
+            chatContainer.insertBefore(agentRow, loader);
+            scrollToBottom();
+            
+            // Re-enable input
+            inputField.disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            inputField.focus();
+        })
+        .catch(err => {
+            loader.style.display = 'none';
+            const agentRow = document.createElement('div');
+            agentRow.className = 'message-row agent-row';
+            agentRow.innerHTML = `<div class="chat-bubble agent-bubble text-danger bg-danger-subtle"><i class="bi bi-exclamation-triangle-fill"></i> 系統連線異常，請稍後再試。</div>`;
+            chatContainer.insertBefore(agentRow, loader);
+            scrollToBottom();
+            
+            inputField.disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            inputField.focus();
+        });
+    }
+    
+    // HTML escape utility
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+    
+    // Bind form submit
+    document.getElementById('chatForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        submitChatForm();
+    });
+    
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+        parseAllMarkdown();
+        scrollToBottom();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+# Python / Django
+__pycache__/
+*.pyc
+venv/
+env/
+db.sqlite3
+.env
+
+# Node / Vue
+node_modules/
+dist/
+.DS_Store
+# 忽略巨大的資料集與 CSV 檔
+*.csv
+dataset/

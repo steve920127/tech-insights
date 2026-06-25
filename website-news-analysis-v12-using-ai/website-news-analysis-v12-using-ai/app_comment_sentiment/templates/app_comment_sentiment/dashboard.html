@@ -1,0 +1,250 @@
+﻿{% extends 'base.html' %}
+{% block title %} 川普國際社群與新聞情緒監測 {% endblock %}
+{% block content %}
+<div class="col-md-6 mt-3">
+    <h2 class="h4 mb-0 fw-bold text-primary"><i class="bi bi-globe-americas me-2"></i>川普國際社群與新聞情緒監測</h2>
+    <p class="text-muted mb-0">即時掌握最新的國際大選風向與社群留言情緒分佈。</p>
+</div>
+<div class="col-md-6 text-md-end mt-3">
+    <div class="input-group shadow-sm">
+        <input type="text" id="searchInput" class="form-control" placeholder="輸入關鍵字 (如：關稅、大選)...">
+        <button id="searchBtn" class="btn btn-primary"><i class="bi bi-search me-1"></i>搜尋</button>
+        <button id="clearBtn" class="btn btn-outline-secondary">清除</button>
+    </div>
+</div>
+
+<div class="col-12 mt-4">
+    <div id="articlesContainer">
+        </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    $(document).ready(function() {
+        loadDefaultPage();
+
+        $("#searchBtn").click(function() {
+            const query = $("#searchInput").val();
+            fetchData(query);
+        });
+
+        $("#clearBtn").click(function() {
+            $("#searchInput").val("");
+            fetchData();
+        });
+
+        $("#searchInput").keypress(function(e) {
+            if (e.key === "Enter") $("#searchBtn").click();
+        });
+    });
+
+    function loadDefaultPage() {
+        const container = $("#articlesContainer");
+        container.html('<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><h5 class="mt-3 text-muted">連線至國際大數據庫中...</h5></div>');
+
+        $.ajax({
+            url: 'api/data/',
+            type: 'GET',
+            success: function(data) {
+                if (data.articles && data.articles.length > 0) {
+                    renderArticles(data.articles);
+                } else {
+                    container.html('<div class="col-12"><div class="alert alert-info">目前沒有新聞資料。</div></div>');
+                }
+            },
+            error: function(xhr, status, error) {
+                container.html('<div class="alert alert-danger">資料載入失敗，請稍後再試。</div>');
+            }
+        });
+    }
+
+    function fetchData(query = "") {
+        const container = $("#articlesContainer");
+        container.html('<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><h5 class="mt-3 text-muted">檢索中...</h5></div>');
+
+        const url = query ? 'api/data/?q=' + encodeURIComponent(query) : 'api/data/';
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            success: function(data) {
+                renderArticles(data.articles);
+            },
+            error: function() {
+                container.html('<div class="alert alert-danger">資料載入失敗，請稍後再試。</div>');
+            }
+        });
+    }
+
+    function renderArticles(articles) {
+        const container = $("#articlesContainer");
+        
+        if (!articles || articles.length === 0) {
+            container.html('<div class="col-12"><div class="alert alert-warning">找不到符合條件的觀測數據。</div></div>');
+            return;
+        }
+
+        container.html(""); // 清空載入動畫
+
+        articles.forEach((article) => {
+            let chartsHtml = "";
+            let analyzedBadge = "";
+            
+            if (article.analyzed) {
+                analyzedBadge = '<span class="badge bg-success ms-2"><i class="bi bi-robot me-1"></i>AI 已分析</span>';
+                
+                const hasData = Object.values(article.emotion).some(v => v > 0);
+                let emotionBarHtml = "";
+                
+                if (hasData) {
+                    const e = article.emotion;
+                    emotionBarHtml = `
+                        <div class="small text-muted mb-3 p-3 bg-light border rounded text-start">
+                            <strong class="text-dark"><i class="bi bi-cpu me-1"></i>AI 社群留言深度分析</strong><br>
+                            本服務採用最新 LLM 大語言模型技術，針對全球社群網路上的熱門討論進行情緒判定，精準捕捉選民與市場的真實反饋。
+                        </div>
+                        <div class="d-flex justify-content-between text-center align-items-end mt-4 px-2">
+                            <div style="color: #17a2b8;">
+                                <div class="fs-4 fw-bold">${e.cheer_up}%</div>
+                                <div class="small fw-semibold">支持/打氣</div>
+                            </div>
+                            <div style="color: #ffc107;">
+                                <div class="fs-4 fw-bold">${e.happy}%</div>
+                                <div class="small fw-semibold">樂觀</div>
+                            </div>
+                            <div style="color: #fd7e14;">
+                                <div class="fs-4 fw-bold">${e.mixed}%</div>
+                                <div class="small fw-semibold">觀望</div>
+                            </div>
+                            <div style="color: #dc3545;">
+                                <div class="fs-4 fw-bold">${e.angry}%</div>
+                                <div class="small fw-semibold">憤怒</div>
+                            </div>
+                            <div style="color: #343a40;">
+                                <div class="fs-4 fw-bold">${e.sad}%</div>
+                                <div class="small fw-semibold">悲觀</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                chartsHtml = `
+                    <div class="row mt-4">
+                        <div class="col-md-5 text-center">
+                            <h6 class="mb-3 fw-bold text-primary">新聞報導情緒基調</h6>
+                            <div style="height: 200px; display: flex; justify-content: center;">
+                                <canvas id="chart-article-${article.id}"></canvas>
+                            </div>
+                            <div class="mt-2 small">
+                                <span class="text-success fw-bold">正面: ${article.positive_score !== null ? (article.positive_score * 100).toFixed(1) + '%' : 'N/A'}</span> | 
+                                <span class="text-secondary fw-bold">中立: ${article.neutral_score !== null ? (article.neutral_score * 100).toFixed(1) + '%' : 'N/A'}</span> | 
+                                <span class="text-danger fw-bold">負面: ${article.negative_score !== null ? (article.negative_score * 100).toFixed(1) + '%' : 'N/A'}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-7 border-start">
+                            <h6 class="mb-3 fw-bold text-center text-primary">網友真實情緒分佈</h6>
+                            ${emotionBarHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            let contentSnippet = article.content ? article.content.replace(/\n/g, '<br>') : '無內容';
+            let commentsHtml = '';
+            
+            if (article.comments && article.comments.length > 0) {
+                commentsHtml = article.comments.map(c => 
+                    `<li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div class="me-auto text-secondary"><i class="bi bi-person-circle me-2"></i>${c.content}</div>
+                        <span class="badge bg-light text-dark rounded-pill ms-2 border">👍 ${c.upvotes || 0}</span>
+                    </li>`
+                ).join('');
+            }
+
+            const articleHtml = `
+                <div class="col-12 mb-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white border-bottom">
+                            <div>
+                                <span class="badge bg-primary me-2">${article.category || '未分類'}</span>
+                                <span class="small text-light">發布日期: ${article.published_date || '未知'}</span>
+                            </div>
+                            <span class="badge bg-light text-dark">共 ${article.comments_count} 則熱門討論</span>
+                        </div>
+                        <div class="card-body bg-light">
+                            <h5 class="card-title lh-base mb-4">
+                                <a href="${article.url}" target="_blank" class="text-decoration-none text-dark fw-bold fs-4">${article.title}</a>
+                                ${analyzedBadge}
+                            </h5>
+                            
+                            <div class="bg-white p-3 rounded shadow-sm">
+                                ${chartsHtml}
+                            </div>
+                            
+                            <div class="mt-4 pt-3 text-center">
+                                <button class="btn btn-primary rounded-pill px-5 shadow-sm" type="button" onclick="$('#content-${article.id}').slideToggle(350);">
+                                    <i class="bi bi-list-columns-reverse me-2"></i>檢視原始報導與鄉民熱門留言
+                                </button>
+                            </div>
+                            
+                            <div style="display: none;" class="mt-4" id="content-${article.id}">
+                                <div class="card border-0 bg-white shadow-sm mb-4">
+                                    <div class="card-body">
+                                        <h6 class="card-subtitle mb-3 text-primary fw-bold"><i class="bi bi-newspaper me-2"></i>新聞內容大綱</h6>
+                                        <p class="card-text text-dark" style="line-height: 1.8; font-size: 1.1rem;">${contentSnippet}</p>
+                                    </div>
+                                </div>
+                                
+                                <h6 class="text-primary fw-bold px-2 mb-3"><i class="bi bi-chat-dots me-2"></i>熱門留言擷取 (Top 30)</h6>
+                                <div class="card border-0 shadow-sm">
+                                    <ul class="list-group list-group-flush">
+                                        ${commentsHtml}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.append(articleHtml);
+
+            if (article.analyzed) {
+                setTimeout(() => renderArticleChart(article.id, article), 100);
+            }
+        });
+    }
+
+    function renderArticleChart(id, article) {
+        const el = document.getElementById('chart-article-' + id);
+        if (!el) return;
+        const ctx = el.getContext('2d');
+        
+        if (window.articleCharts && window.articleCharts[id]) {
+            window.articleCharts[id].destroy();
+        }
+        
+        if (!window.articleCharts) window.articleCharts = {};
+        
+        window.articleCharts[id] = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['正面', '負面', '中立'],
+                datasets: [{
+                    data: [article.positive_score, article.negative_score, article.neutral_score],
+                    backgroundColor: ['#198754', '#dc3545', '#6c757d'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                cutoutPercentage: 70
+            }
+        });
+    }
+</script>
+{% endblock %}

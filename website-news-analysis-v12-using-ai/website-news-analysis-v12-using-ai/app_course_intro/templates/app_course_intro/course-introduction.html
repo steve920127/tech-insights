@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  Tech Insights 課程核心與架構 | 輿情分析平台
+{% endblock %}
+
+{% block extra_css %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    .course-intro-page {
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #212529;
+      --muted: #6c757d;
+      --line: #dee2e6;
+      --primary: #203a43;
+      --primary-soft: #e0f8fd;
+      --accent: #0dcaf0;
+      --accent-soft: #f4fbfc;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      --radius: 12px;
+      font-family: "Noto Sans TC", sans-serif;
+      color: var(--text);
+      line-height: 1.7;
+      padding-bottom: 40px;
+    }
+
+    .course-intro-page .hero {
+      padding: 10px 0 20px;
+    }
+
+    .course-intro-page .hero-panel {
+      background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      padding: clamp(25px, 4vw, 40px);
+    }
+
+    .course-intro-page .eyebrow {
+      margin: 0 0 10px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    .course-intro-page h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .course-intro-page .subtitle {
+      margin: 15px 0 0;
+      color: #e9ecef;
+      max-width: 80ch;
+      font-size: 1.05rem;
+    }
+
+    .course-intro-page .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .course-intro-page .chips li {
+      background: rgba(13, 202, 240, 0.15);
+      color: #0dcaf0;
+      border: 1px solid rgba(13, 202, 240, 0.3);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .course-intro-page .grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(12, 1fr);
+    }
+
+    .course-intro-page .card-box {
+      grid-column: span 12;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 25px;
+      box-shadow: var(--shadow);
+    }
+
+    .course-intro-page .card-box h2,
+    .course-intro-page .card-box h3 {
+      margin: 0 0 15px;
+      font-weight: 700;
+      color: #1a1d20;
+    }
+
+    .course-intro-page .card-box p {
+      margin: 0;
+      color: #495057;
+    }
+
+    .course-intro-page .list {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: #495057;
+    }
+
+    .course-intro-page .list li {
+      margin-bottom: 10px;
+    }
+
+    .course-intro-page .highlight {
+      border-top: 4px solid var(--accent);
+      background-color: #ffffff;
+    }
+
+    .course-intro-page .highlight h2 {
+      color: var(--primary);
+    }
+
+    .course-intro-page .half {
+      grid-column: span 12;
+    }
+
+    .course-intro-page .footer-note {
+      margin-top: 30px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    @media (min-width: 900px) {
+      .course-intro-page .half {
+        grid-column: span 6;
+      }
+    }
+    
+    /* 手風琴美化 */
+    .accordion-button:not(.collapsed) {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-weight: bold;
+    }
+    .accordion-button {
+      font-weight: 600;
+      color: #212529;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="col-12 course-intro-page">
+    <header class="hero">
+      <div class="hero-panel">
+        <p class="eyebrow"><i class="bi bi-mortarboard-fill me-1"></i> Advanced Capstone Course Architecture</p>
+        <h1>前沿科技與金融 AI：Tech Insights 戰情系統實作</h1>
+        <p class="subtitle">
+          這是一門高階整合型實戰課程：將自然語言處理 (NLP)、現代網頁全棧架構、大型語言模型（LLM）多代理人工作流，與高維度 RAG 知識庫檢索深度熔煉。我們以真實全球科技供應鏈與量化投資分析為主軸，帶領學員實現真正具備商用價值的虛擬分析師系統。
+        </p>
+        <ul class="chips" aria-label="Course keywords">
+          <li><i class="bi bi-cpu-fill me-1"></i> Tech Supply Chain Intelligence</li>
+          <li><i class="bi bi-database-fill me-1"></i> High-End SQLAlchemy & Pandas</li>
+          <li><i class="bi bi-lightning-fill me-1"></i> Native GenAI SDK (ReAct)</li>
+          <li><i class="bi bi-link-45deg me-1"></i> LangChain Memory Engine</li>
+          <li><i class="bi bi-diagram-3-fill me-1"></i> Custom LangGraph Workflow</li>
+          <li><i class="bi bi-search me-1"></i> FAISS Semantic RAG</li>
+        </ul>
+      </div>
+    </header>
+
+    <section class="grid" id="about">
+      <article class="card-box half highlight">
+        <h2><i class="bi bi-bookmark-star-fill text-warning me-2"></i>課程簡介 (Course Vision)</h2>
+        <p class="mb-3 text-secondary italic" style="font-size: 0.95rem;">
+          "This capstone course bridges the gap between raw data science and cognitive intelligence, empowering engineers to build robust, autonomous market analysis ecosystems."
+        </p>
+        <p>
+          本研發導向課程打破傳統死板的問答框架，以「全球半導體與消費電子輿情戰情室」為全案實作核心。學員將親手建構完整的資料採集、語意向量化、工具封裝、短期對話記憶，乃至於最終具有「自我修正與循環推論」能力的 AI 工作流圖結構，全面接軌當前工業界最尖端的 <strong>Agentic AI</strong> 落地趨勢。
+        </p>
+      </article>
+
+      <article class="card-box half" id="syllabus">
+        <h2><i class="bi bi-collection-fill text-primary me-2"></i>核心授課單元 (Syllabus)</h2>
+        <ul class="list">
+          <li><strong>高階資料工程 / Modern Data Stack：</strong>精通 Pandas 數據清洗、SQLAlchemy 人物聲量交叉交叉運算，打造穩固的關聯式資料底座。</li>
+          <li><strong>自然語言處理 / NLP Core：</strong>精準實作斷詞、詞性標註、BERT 命名實體識別 (NER)，從混亂的新聞雜訊中鎖定目標科技公司。</li>
+          <li><strong>知識檢索增強 / Advanced RAG：</strong>探索高維度文本切塊 (Chunking) 策略、Gemini 語意嵌入 (Embedding) 演算法、以及本地 FAISS 向量資料庫檢索。</li>
+          <li><strong>智慧代理人架構 / Agentic Workflow：</strong>全面解構原生 SDK 工具自動調用、LangChain 記憶狀態管理，與 <strong>LangGraph</strong> 客製化節點狀態機控制流。</li>
+        </ul>
+      </article>
+
+      <article class="card-box">
+        <h2><i class="bi bi-diagram-2-fill text-success me-2"></i>深度學習與大語言模型實戰應用</h2>
+        <h3>如何利用多層次 AI 技術驅動科技戰情室？</h3>
+        <p class="text-muted mb-3">本專案由淺入深，規劃了四大階段的 AI 大腦演進與工程實作：</p>
+        <div class="row g-3 text-start">
+          <div class="col-md-3">
+            <div class="p-3 border rounded bg-light h-100">
+              <h6 class="fw-bold text-dark"><span class="badge bg-dark me-2">1</span>原生 SDK 工具呼叫</h6>
+              <small class="text-muted">實作極簡且高響應的原生 Function Calling，讓 AI 學會自主「長出手腳」去查本地資料庫與上網搜尋。</small>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 border rounded bg-light h-100">
+              <h6 class="fw-bold text-dark"><span class="badge bg-primary me-2">2</span>LangChain 記憶引擎</h6>
+              <small class="text-muted">導入記憶組件與 Django Session 對接，賦予 Agent 連續追問的能力，滿足多輪複雜脈絡的科技動態追蹤。</small>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 border rounded bg-light h-100">
+              <h6 class="fw-bold text-dark"><span class="badge bg-success me-2">3</span>Custom LangGraph</h6>
+              <small class="text-muted">將 AI 拆解為狀態機。精確客製化「思考 ➔ 呼叫工具 ➔ 反思修正 ➔ 回應」的工業級高控制力商業工作流。</small>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 border rounded bg-light h-100">
+              <h6 class="fw-bold text-dark"><span class="badge bg-info text-dark me-2">4</span>跨文件雙擎 RAG</h6>
+              <small class="text-muted">結合嵌入向量搜尋與 SQLite SQL 過濾，實作同時上傳、解析並交叉比對多份科技巨頭財務報告的強大能耐。</small>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card-box" id="why-us">
+        <h2><i class="bi bi-shield-check text-info me-2"></i>選修本課程您將獲得的核心競爭力</h2>
+        <p class="mb-3">
+          這是一門高強度的系統實戰專案（Capstone Project）。在這裡，你不會只寫出單機版的代碼，而是會將大學與研究所學過的軟體工程、資料結構、機器學習與前後端技術全面通電，融會貫通。
+        </p>
+        <ul class="list">
+          <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>掌握業界重兵器：</strong> 零死角掌握目前各大科技廠、金融投信與 AI 工作室瘋搶的 RAG 與 LangGraph 開發心法。</li>
+          <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>頂級作品集轉化：</strong> 完成的實體系統具備前後端動態 Ajax 渲染與完備的運作架構，可直接作為履歷與碩博士論文研究的實戰底座。</li>
+          <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Vibe Coding 實戰力：</strong> 培養學員與 AI 協同開發（Copilot / Composer）的實務直覺，提升 300% 以上的架構與系統除錯競爭力。</li>
+        </ul>
+      </article>
+
+      <article class="card-box" id="grading">
+        <h2><i class="bi bi-clipboard-data-fill text-danger me-2"></i>評分考核規定 (Grading Metrics)</h2>
+        <div class="row text-center g-3">
+          <div class="col-md-3">
+            <div class="p-3 border rounded bg-light">
+              <h3 class="fw-bold text-dark m-0">20%</h3>
+              <small class="text-muted">課堂操作與出席考核</small>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 border rounded bg-light">
+              <h3 class="fw-bold text-dark m-0">15%</h3>
+              <small class="text-muted">實務編程開發作業</small>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 border rounded bg-light border-primary">
+              <h3 class="fw-bold text-primary m-0">30%</h3>
+              <small class="text-primary fw-bold">期中專案：Tech Insights 基礎版</small>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3 border rounded bg-light border-success">
+              <h3 class="fw-bold text-success m-0">35%</h3>
+              <small class="text-success fw-bold">期末專案：全模組智能大腦集成系統</small>
+            </div>
+          </div>
+        </div>
+        <p class="text-center mt-3 mb-0 text-muted small fw-bold"><i class="bi bi-info-circle me-1"></i>本課程全面鼓勵學員「個人大腦 + AI 大腦」協同作業，完成高難度的全棧式部署任務。</p>
+      </article>
+
+      <article class="card-box" id="faq">
+        <h2><i class="bi bi-question-square-fill text-secondary me-2"></i>修課學員常見問題 (FAQ)</h2>
+        <div class="accordion" id="courseFaq">
+          
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="faqHead3">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+                1. 沒有深厚的 Python 資料分析基礎，這門課跟得上嗎？
+              </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" aria-labelledby="faqHead3" data-bs-parent="#courseFaq">
+              <div class="accordion-body">
+                不建議完全零程式基礎的同學選修。但如果您已有基本的程式邏輯概念，本課程會提供非常完整的框架模組（範例基礎代碼）與 AI 輔助協同指南，只要跟著每週的實作進度拆解，通常都能在實踐中快速建立起扎實的 Python 數據直覺。
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="faqHead4">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">
+                2. 只學過基礎編程，但從來沒有開發過網頁系統，能夠應付期中期末專案嗎？
+              </button>
+            </h2>
+            <div id="faq4" class="accordion-collapse collapse" aria-labelledby="faqHead4" data-bs-parent="#courseFaq">
+              <div class="accordion-body">
+                完全可以！本課程會用到前後端整合（Django、HTML、Ajax Fetch），這也是全棧開發最核心的一環。課程中我們會藉由 AI 代理人的思維，教您如何使用「提示詞工程」與「AI Composer」快速生成並優化前端介面，讓您專注於後端 AI 邏輯與 RAG 引擎的搭建，體驗現代化的 Vibe Coding 開發流！
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="faqHead5">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" aria-expanded="false" aria-controls="faq5">
+                3. 如果在編寫 LangGraph 狀態圖或處理高維度向量時遇到 Bug 罷工怎麼辦？
+              </button>
+            </h2>
+            <div id="faq5" class="accordion-collapse collapse" aria-labelledby="faqHead5" data-bs-parent="#courseFaq">
+              <div class="accordion-body">
+                網頁開發與 AI 系統對接中，遇到 404 或 500 報錯是家常便飯。課程除了有固定討論與老師、助教的解題支援時段外，更核心的是會教您**「如何閱讀 Django 的黃底錯誤頁面與 Terminal 報錯清單」**，把報錯訊息當作線索餵給 AI，培養您在第一線快速定位問題並「一槍斃命」修正蟲坑的能力。
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="faqHead8">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq8" aria-expanded="false" aria-controls="faq8">
+                4. 我是管理背景或非純資工系的學生，這門課對我有什麼實質幫助？
+              </button>
+            </h2>
+            <div id="faq8" class="accordion-collapse collapse" aria-labelledby="faqHead8" data-bs-parent="#courseFaq">
+              <div class="accordion-body">
+                目前業界最缺乏的，就是「既懂商業與財務邏輯，又能動手開發 AI 系統」的跨領域複合型人才。本課程的後半段特別結合了「科技大數據商業變現路徑」，教您如何將寫好的 RAG 知識庫與 Agent 轉化為市場分析報告、量化 Alpha 交易訊號。這將大幅拉開您與純技術人員或純管理組之間的競爭力差距！
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </article>
+
+    </section>
+
+    <p class="footer-note">Tech Insights Engineering · Data Intelligence & Advanced AI Practice</p>
+  </div>
+{% endblock %}

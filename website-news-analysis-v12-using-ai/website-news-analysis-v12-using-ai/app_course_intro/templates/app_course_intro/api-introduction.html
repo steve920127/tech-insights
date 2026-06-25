@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}
+  API 架構與串接指南 | Tech Insights
+{% endblock %}
+
+{% block extra_css %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    .api-intro-page {
+      --panel: #ffffff;
+      --text: #212529;
+      --muted: #6c757d;
+      --line: #dee2e6;
+      --primary: #0dcaf0; /* Info Blue */
+      --primary-dark: #087990;
+      --soft: #e0f8fd;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      font-family: "Noto Sans TC", sans-serif;
+      color: var(--text);
+      line-height: 1.68;
+      padding-bottom: 40px;
+    }
+
+    .api-intro-page .hero-box {
+      background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      padding: clamp(25px, 4vw, 40px);
+      margin-top: 15px;
+      margin-bottom: 25px;
+    }
+
+    .api-intro-page .tag {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .api-intro-page h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 2.5vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .api-intro-page .lead {
+      margin: 15px 0 0;
+      color: #e9ecef;
+      max-width: 80ch;
+    }
+
+    .api-intro-page .badge-list {
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .api-intro-page .badge-list li {
+      background: rgba(13, 202, 240, 0.15);
+      border: 1px solid rgba(13, 202, 240, 0.3);
+      color: #0dcaf0;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .api-intro-page .grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(12, 1fr);
+    }
+
+    .api-intro-page .card-box {
+      grid-column: span 12;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border-top: 4px solid var(--primary);
+    }
+
+    .api-intro-page .card-box h2,
+    .api-intro-page .card-box h3 {
+      margin: 0 0 15px;
+      font-weight: 700;
+      color: #1a1d20;
+    }
+
+    .api-intro-page .list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      color: var(--text);
+    }
+    
+    .api-intro-page .list li { margin-bottom: 8px; font-weight: 500; }
+
+    /* IDE 終端機風格的程式碼區塊 */
+    .api-intro-page .code {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #1e1e1e; /* VS Code Dark */
+      border: 1px solid #333;
+      font-family: "Fira Code", "Courier New", monospace;
+      color: #d4d4d4;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      white-space: pre;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    /* 程式碼高亮模擬 */
+    .keyword { color: #569cd6; } /* 藍色 */
+    .string { color: #ce9178; }  /* 橘紅 */
+    .comment { color: #6a9955; } /* 綠色 */
+    .method { color: #dcdcaa; }  /* 黃色 */
+
+    .api-intro-page .half { grid-column: span 12; }
+
+    @media (min-width: 900px) {
+      .api-intro-page .half { grid-column: span 6; }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="col-12 api-intro-page">
+    <header class="hero">
+      <div class="hero-box">
+        <p class="tag"><i class="bi bi-braces me-1"></i>Developer API Documentation</p>
+        <h1>REST API 核心架構與串接指南</h1>
+        <p class="lead">
+          REST API 是現代科技產業數據對接的黃金標準。Tech Insights 將高階算力與 AI 分析模型封裝成獨立微服務，讓前端儀表板、Python 量化交易程式、或是第三方 AI Agent 都能無縫調用。
+        </p>
+        <ul class="badge-list" aria-label="API topics">
+          <li><i class="bi bi-hdd-network-fill me-1"></i> RESTful Architecture</li>
+          <li><i class="bi bi-filetype-json me-1"></i> JSON Response</li>
+          <li><i class="bi bi-diagram-3-fill me-1"></i> Cross-Platform Integration</li>
+          <li><i class="bi bi-cpu-fill me-1"></i> AI Agent Ready</li>
+        </ul>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card-box half">
+        <h2><i class="bi bi-rocket-takeoff-fill text-info me-2"></i>開發趨勢 (Web Trend)</h2>
+        <p class="text-muted">
+          現代金融與科技平台已全面走向「前後端分離」。將核心邏輯封裝為 API 服務後，後端專注於資料探勘與運算，前端專注於視覺化呈現，不僅提升系統的擴展性，更為未來無頭式架構 (Headless Architecture) 打下基礎。
+        </p>
+        <p class="text-dark fw-bold mt-3">
+          在本專案中，我們已將熱門關鍵詞、供應鏈關聯、情緒判讀等重兵器，轉化為隨插即用的 API 端點。
+        </p>
+      </article>
+
+      <article class="card-box half">
+        <h2><i class="bi bi-box-seam-fill text-info me-2"></i>開放的情報端點 (Our APIs)</h2>
+        <ul class="list">
+          <li><i class="bi bi-check2-circle text-success me-2"></i>熱門關鍵詞檢索（Top Keywords）</li>
+          <li><i class="bi bi-check2-circle text-success me-2"></i>產業人物聲量榜（Top Persons）</li>
+          <li><i class="bi bi-check2-circle text-success me-2"></i>供應鏈關聯度運算（Correlation）</li>
+          <li><i class="bi bi-check2-circle text-success me-2"></i>資料庫新聞精準溯源（Paragraph Retrieval）</li>
+          <li><i class="bi bi-check2-circle text-success me-2"></i>市場情緒判讀分析（Sentiment Analysis）</li>
+        </ul>
+      </article>
+
+      <article class="card-box">
+        <h2><i class="bi bi-file-earmark-code-fill text-info me-2"></i>標準回傳格式 (Response)</h2>
+        <p class="text-muted">全系統採用嚴格的 JSON 格式回傳，確保所有客戶端（包含 AI 語言模型）都能穩定解析數據。</p>
+        <div class="code">{
+  <span class="string">"status"</span>: <span class="string">"ok"</span>,
+  <span class="string">"query"</span>: <span class="string">"AI伺服器"</span>,
+  <span class="string">"data"</span>: [
+    { <span class="string">"keyword"</span>: <span class="string">"輝達"</span>, <span class="string">"score"</span>: <span class="keyword">98</span> },
+    { <span class="string">"keyword"</span>: <span class="string">"台積電"</span>, <span class="string">"score"</span>: <span class="keyword">89</span> }
+  ]
+}</div>
+      </article>
+
+      <article class="card-box">
+        <h2><i class="bi bi-terminal-fill text-info me-2"></i>多語言串接範例 (Code Snippets)</h2>
+        <p class="text-muted mb-4">無論您是使用 Python 進行數據抓取，或是使用現代前端框架，都能輕鬆呼叫本系統的情報資源。</p>
+        
+        <div class="grid">
+          <section class="card-box half" style="border-top-color: #6c757d; box-shadow: none;">
+            <h3><i class="bi bi-filetype-py text-secondary me-2"></i>1. Python (Requests)</h3>
+            <div class="code"><span class="keyword">import</span> requests
+
+<span class="comment"># GET 查詢熱門情報</span>
+get_url = <span class="string">"https://example.com/api/top-keywords"</span>
+get_res = requests.<span class="method">get</span>(get_url, params={<span class="string">"query"</span>: <span class="string">"半導體"</span>})
+<span class="method">print</span>(get_res.json())
+
+<span class="comment"># POST 建立關聯運算任務</span>
+post_url = <span class="string">"https://example.com/api/correlation"</span>
+payload = {<span class="string">"keyword_a"</span>: <span class="string">"台積電"</span>, <span class="string">"keyword_b"</span>: <span class="string">"先進封裝"</span>}
+post_res = requests.<span class="method">post</span>(post_url, json=payload)
+<span class="method">print</span>(post_res.json())</div>
+          </section>
+
+          <section class="card-box half" style="border-top-color: #6c757d; box-shadow: none;">
+            <h3><i class="bi bi-filetype-js text-warning me-2"></i>2. JavaScript (Fetch API)</h3>
+            <div class="code"><span class="comment">// GET 查詢熱門情報</span>
+<span class="method">fetch</span>(<span class="string">'/api/top-keywords?query=半導體'</span>)
+  .<span class="method">then</span>(res => res.<span class="method">json</span>())
+  .<span class="method">then</span>(data => {
+    console.<span class="method">log</span>(data);
+  });
+
+<span class="comment">// POST 建立關聯運算任務</span>
+<span class="method">fetch</span>(<span class="string">'/api/correlation'</span>, {
+  method: <span class="string">'POST'</span>,
+  headers: { <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span> },
+  body: JSON.<span class="method">stringify</span>({ keyword_a: <span class="string">'台積電'</span>, keyword_b: <span class="string">'先進封裝'</span> })
+})
+  .<span class="method">then</span>(res => res.<span class="method">json</span>())
+  .<span class="method">then</span>(data => {
+    console.<span class="method">log</span>(data);
+  });</div>
+          </section>
+        </div>
+      </article>
+
+      <article class="card-box" style="background: #f8f9fa;">
+        <h2><i class="bi bi-arrow-left-right text-info me-2"></i>資料流向 (Typical Flow)</h2>
+        <div class="code" style="background: #212529; text-align: center; font-weight: bold; color: #0dcaf0;">
+          Client Application  ➜  REST API  ➜  Django View  ➜  Analysis Core  ➜  JSON Response
+        </div>
+        <ul class="list mt-3">
+          <li>1. 客戶端發送帶有 <code>query</code>、<code>category</code> 等參數的 HTTP 請求。</li>
+          <li>2. 後端路由接收並啟動大數據分析邏輯（或呼叫 LLM 引擎）。</li>
+          <li>3. 將龐大的非結構化運算結果，收斂為標準 JSON 吐回給前端進行渲染或圖表繪製。</li>
+        </ul>
+      </article>
+    </section>
+  </div>
+{% endblock %}

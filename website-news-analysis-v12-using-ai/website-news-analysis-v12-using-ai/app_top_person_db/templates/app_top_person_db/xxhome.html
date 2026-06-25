@@ -1,0 +1,377 @@
+{% extends 'base.html' %} {% block title %} 全球焦點人物資料庫排行 {% endblock %} 
+{% block content %}
+<div class="col-lg-12">
+  <h1>全球焦點人物資料庫排行</h1>
+  <p>利用動態資料庫統計，即時分析哪位國際人物被媒體報導最多次？</p>
+</div>
+
+{% if messages %}
+  <div class="col-lg-12 mb-5" id="msg-container">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show w-100 mb-2" role="alert">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+
+  <script>
+    setTimeout(function() {
+      var msgContainer = document.getElementById('msg-container');
+      if(msgContainer){
+        msgContainer.style.transition = "opacity 0.5s";
+        msgContainer.style.opacity = 0;
+        setTimeout(function() {
+          msgContainer.remove();
+        }, 500);
+      }
+    }, 3000);
+  </script>
+
+{% endif %}
+
+<div class="col-lg-6 mb-5">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="h6 text-uppercase mb-0">
+        篩選條件(資料週期: 最近 15 天短週期監測)
+      </h3>
+    </div>
+
+    <div class="card-body">
+      <div class="mb-3 row">
+        <label class="col-sm-3 form-label">新聞類別</label>
+        <div class="col-md-9">
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="全部"
+              name="cateradio"
+              id="cateAll"
+              checked
+            />
+            <label class="form-check-label" for="cateAll">全部</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="政治"
+              name="cateradio"
+              id="catePolitics"
+            />
+            <label class="form-check-label" for="catePolitics">政治</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="科技"
+              name="cateradio"
+              id="cateTech"
+            />
+            <label class="form-check-label" for="cateTech">科技</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="運動"
+              name="cateradio"
+              id="cateSports"
+            />
+            <label class="form-check-label" for="cateSports">運動</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="證卷"
+              name="cateradio"
+              id="cateFinance"
+            />
+            <label class="form-check-label" for="cateFinance">證卷</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="產經"
+              name="cateradio"
+              id="cateEconomy"
+            />
+            <label class="form-check-label" for="cateEconomy">產經</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="娛樂"
+              name="cateradio"
+              id="cateEntertain"
+            />
+            <label class="form-check-label" for="cateEntertain">娛樂</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="生活"
+              name="cateradio"
+              id="cateLife"
+            />
+            <label class="form-check-label" for="cateLife">生活</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="國際"
+              name="cateradio"
+              id="cateInternational"
+            />
+            <label class="form-check-label" for="cateInternational">國際</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="社會"
+              name="cateradio"
+              id="cateSociety"
+            />
+            <label class="form-check-label" for="cateSociety">社會</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="文化"
+              name="cateradio"
+              id="cateCulture"
+            />
+            <label class="form-check-label" for="cateCulture">文化</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="兩岸"
+              name="cateradio"
+              id="cateCross"
+            />
+            <label class="form-check-label" for="cateCross">兩岸</label>
+          </div>
+          <div class="form-text">新聞類別內定值為"全部"新聞</div>
+        </div>
+      </div>
+      <div class="mb-3 row">
+        <label class="col-md-3 form-label">顯示前幾名人物?</label>
+        <div class="col-md-9">
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="5"
+              name="topkradio"
+              id="topk5"
+            />
+            <label class="form-check-label" for="topk5">5</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="10"
+              name="topkradio"
+              id="topk10"
+              checked
+            />
+            <label class="form-check-label" for="topk10">10</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="20"
+              name="topkradio"
+              id="topk20"
+            />
+            <label class="form-check-label" for="topk20">20</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="30"
+              name="topkradio"
+              id="topk30"
+            />
+            <label class="form-check-label" for="topk30">30</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="40"
+              name="topkradio"
+              id="topk40"
+            />
+            <label class="form-check-label" for="topk40">40</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="50"
+              name="topkradio"
+              id="topk50"
+            />
+            <label class="form-check-label" for="topk50">50</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              value="60"
+              name="topkradio"
+              id="topk60"
+            />
+            <label class="form-check-label" for="topk60">60</label>
+          </div>
+          <div class="form-text">內定值為前 10 名最熱門人物</div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+<div class="col-lg-6 mb-5">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="h6 text-uppercase mb-0">熱門焦點人物統計圖</h3>
+    </div>
+    <div class="card-body">
+      <canvas id="mychart"></canvas>
+    </div>
+  </div>
+</div>
+<div class="col-lg-6 mb-5">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="h6 text-uppercase mb-0">熱門焦點人物排行與次數</h3>
+    </div>
+    <div class="card-body">
+      <ul id="topkeys"></ul>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+
+<script>
+  // Call ajax function when page is loaded
+  call_ajax();
+
+  // event handling for category radio button
+  $("input[name='cateradio']").on("change", function () {
+    call_ajax();
+  }); //event function
+
+  // event handling for top k radio button
+  $("input[name='topkradio']").on("change", function () {
+    call_ajax();
+  }); //event function
+
+  // Here is the Ajax function to draw chart
+  function call_ajax() {
+    const cate = $("input[name='cateradio']:checked").val();
+    const topk = $("input[name='topkradio']:checked").val();
+    $.ajax({
+      type: "POST",
+      url: "api_get_topPerson/", // 使用相對路徑
+      data: { news_category: cate, topk: topk },
+      success: function (received) {
+        if (received.error) {
+          alert(received.error);
+          $("#topkeys").empty();
+          if (window.barchart) {
+            barchart.destroy();
+          }
+          return;
+        }
+
+        chart_data = received.chart_data;
+        wf_pairs = received.wf_pairs;
+        console.log(wf_pairs);
+
+        // Draw chart
+        showChart(chart_data);
+        showTopKeys(wf_pairs);
+      }, 
+    }); 
+  } 
+
+  function showTopKeys(items) {
+    $("#topkeys").empty();
+    for (let i = 0; i < items.length; i++) {
+      let item_li = "<li class='mb-2'><strong>" + items[i] + "</strong></li>";
+      $("#topkeys").append(item_li);
+    }
+  } 
+
+  function showChart(chart_data) {
+    let values = chart_data.values;
+    let labels = chart_data.labels;
+    let category = chart_data.category;
+
+    let data = {
+      labels: labels,
+      datasets: [
+        {
+          label: category + " 類別人物提及次數",
+          data: values,
+          backgroundColor: randomColors(values.length),
+          borderColor: randomColors(values.length),
+          borderWidth: 1,
+        },
+      ],
+    };
+
+    let options = {
+      scales: {
+        yAxes: [
+          {
+            ticks: {
+              beginAtZero: true,
+            },
+          },
+        ],
+      },
+    };
+
+    let canvas_mychrat = document.getElementById("mychart");
+
+    if (window.barchart) {
+      barchart.destroy();
+    }
+
+    barchart = new Chart(canvas_mychrat, {
+      type: "bar",
+      data: data,
+      options: options,
+    });
+
+    function randomColors(num_colors) {
+      let colors = [];
+      for (let i = 0; i < num_colors; i++) {
+        let r = Math.floor(Math.random() * 255);
+        let g = Math.floor(Math.random() * 255);
+        let b = Math.floor(Math.random() * 255);
+        let rgb = `rgba(${r},${g},${b},0.6)`; 
+        colors.push(rgb);
+      }
+      return colors;
+    }
+  } 
+</script>
+{% endblock %}

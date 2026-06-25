@@ -1,0 +1,219 @@
+{% extends 'base.html' %} 
+
+{% block title %} 
+    {{川普}} 聲量觀察 
+{% endblock %}
+
+{% block content %}
+<div class="col-lg-12">
+  <h1>{{川普}} 聲量觀察</h1>
+  <p>針對特定人物、事件進行深入的網路曝光度分析。</p>
+</div>
+
+<div class="col-lg-6 mb-3">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h3 class="h6 text-uppercase mb-0">資料週期：即時新聞抓取</h3>
+    </div>
+    <div class="card-body">
+      <div class="container-fluid">
+        <h3>網路聲量 (Voice of Share)</h3>
+        <p>
+          顯示該組關鍵字在新聞報導中的見報率，數值越高表示媒體關注度越高。
+        </p>
+        <p class="text-muted small">總篇數：提到該人物的新聞總量；總次數：在新聞中出現的總頻率。</p>
+        <hr />
+        <div id="share_of_voice"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="col-lg-6 mb-3">
+  <div class="card shadow-sm">
+    <div class="card-header bg-dark text-white">
+      <h3 class="h6 text-uppercase mb-0">各頻道聲量分布</h3>
+    </div>
+    <div class="card-body">
+      <h3>依據新聞類別統計</h3>
+      <p>在哪一類別的新聞中被報導最多篇？</p>
+      <hr />
+      <canvas id="bar_chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="col-lg-6 mb-3">
+  <div class="card shadow-sm">
+    <div class="card-header bg-success text-white">
+      <h3 class="h6 text-uppercase mb-0">聲量時間趨勢</h3>
+    </div>
+    <div class="card-body">
+      <h3>依據發布時間顯示變化</h3>
+      <p>在哪個時間點被媒體報導最密集？</p>
+      <hr />
+      <canvas id="line_chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="col-lg-6 mb-3">
+  <div class="card shadow-sm">
+    <div class="card-header bg-info text-white">
+      <h3 class="h6 text-uppercase mb-0">分類數據明細</h3>
+    </div>
+    <div class="card-body">
+      <h3>頻道統計表</h3>
+      <p>使用伺服器端渲染 (Django Template) 產生的明細數據。</p>
+      <hr />
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>新聞類別</th>
+              <th>聲量 (篇數)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if article_count_for_django %}
+                {% for category, count in article_count_for_django %}
+                <tr>
+                  <td>{{ category }}</td>
+                  <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="2" class="text-center">目前無相關數據</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.13.0/moment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+
+<script>
+  // 初始化載入數據
+  $(document).ready(function() {
+      call_ajax();
+  });
+
+  function call_ajax() {
+      $.ajax({
+        type: "POST",
+        url: "api_chen_shih_chung/", // 指向 views.py 中的 api_chen_shih_chung
+        data: {},
+        success: function (received) {
+          if(received.vos_summary) {
+              displayShareOfVoice(
+                  received.vos_summary.num_occurrence, 
+                  received.vos_summary.num_frequency, 
+                  received.vos_summary.photo_url
+              );
+              drawBarChart(
+                  received.vos_article_count_by_category.article_count, 
+                  received.vos_article_count_by_category.category
+              );
+              showLineChart(received.vos_frequency_date_based);
+          }
+        }
+      });
+  }
+
+  // 顯示聲量總覽 (含照片)
+  function displayShareOfVoice(num_occurrence, num_frequency, photo_url) {
+    let html_snippet = `
+          <div class="row align-items-center">
+              <div class="col-md-4 text-center">
+                  <img class="img-fluid rounded-circle shadow-sm mb-3" src="${photo_url}" alt="{{ target_name }} 照片" style="max-height: 150px;">
+              </div>
+              <div class="col-md-8">
+                  <h2 class="h4">總篇數：<span class="text-primary">${num_occurrence}</span> 篇</h2>
+                  <h2 class="h4">總頻率：<span class="text-danger">${num_frequency}</span> 次</h2>
+              </div>
+          </div>`;
+
+    document.getElementById("share_of_voice").innerHTML = html_snippet;
+  }
+
+  // 繪製分類長條圖
+  function drawBarChart(article_count, news_categories) {
+    let data = {
+      labels: news_categories,
+      datasets: [
+        {
+          label: "{{ target_name }} 頻道分布聲量",
+          data: article_count,
+          backgroundColor: randomColors(article_count.length),
+          borderWidth: 1,
+        },
+      ],
+    };
+    
+    let options = {
+      scales: {
+        yAxes: [{ ticks: { beginAtZero: true } }],
+      },
+      responsive: true
+    };
+
+    const barChartElem = document.getElementById("bar_chart");
+    new Chart(barChartElem, {
+      type: "bar",
+      data: data,
+      options: options,
+    });
+  }
+
+  // 繪製趨勢折線圖
+  function showLineChart(frequency_date_based) {
+    const lineChartElem = document.getElementById("line_chart").getContext("2d");
+
+    const myoptions = {
+      type: "line",
+      data: {
+        datasets: [
+          {
+            label: "{{ target_name }} 每日報導趨勢",
+            borderColor: "rgba(75, 192, 192, 1)",
+            backgroundColor: "rgba(75, 192, 192, 0.2)",
+            pointRadius: 5,
+            fill: true,
+            data: frequency_date_based,
+          },
+        ],
+      },
+      options: {
+        scales: {
+          xAxes: [{
+              type: "time",
+              time: { unit: "day", displayFormats: { day: "MM/DD" } },
+          }],
+          yAxes: [{
+              ticks: { beginAtZero: true },
+              scaleLabel: { display: true, labelString: "報導篇數" }
+          }],
+        },
+      },
+    };
+
+    if (window.time_line_chart) {
+      window.time_line_chart.destroy();
+    }
+    window.time_line_chart = new Chart(lineChartElem, myoptions);
+  }
+
+  function randomColors(length) {
+    var pool = [];
+    for (let i = 0; i < length; i++) {
+      pool.push(`rgba(${Math.floor(Math.random()*255)}, ${Math.floor(Math.random()*255)}, ${Math.floor(Math.random()*255)}, 0.5)`);
+    }
+    return pool;
+  }
+</script>
+{% endblock %}

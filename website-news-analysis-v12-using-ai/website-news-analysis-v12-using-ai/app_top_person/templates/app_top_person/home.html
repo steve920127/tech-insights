@@ -1,0 +1,180 @@
+{% extends 'base.html' %} 
+
+{% block title %}
+  熱門人物輿情分析
+{% endblock %} 
+
+{% block content %}
+  <div class="col-lg-12">
+    <h1 class="display-4">熱門人物輿情分析</h1>
+    <p class="lead">透過即時 Google 新聞，觀測當前最具話題性的風雲人物。</p>
+    <hr>
+  </div>
+
+  <!-- 篩選條件區塊 -->
+  <div class="col-lg-6 mb-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h3 class="h6 text-uppercase mb-0">篩選條件 (即時新聞抓取)</h3>
+      </div>
+
+      <div class="card-body">
+        <!-- 新聞類別單選鈕 -->
+        <div class="mb-4 row">
+          <label class="col-sm-3 form-label fw-bold">新聞類別</label>
+          <div class="col-md-9">
+            <!-- ⚠️ value 必須與 my_person_data.py 中的鍵值完全對應 -->
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="熱門" name="cateradio" id="cateAll" checked />
+              <label class="form-check-label" for="cateAll">熱門</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="政治" name="cateradio" id="catePolitics" />
+              <label class="form-check-label" for="catePolitics">政治</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="科技" name="cateradio" id="cateTech" />
+              <label class="form-check-label" for="cateTech">科技</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="運動" name="cateradio" id="cateSports" />
+              <label class="form-check-label" for="cateSports">運動</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="社會" name="cateradio" id="cateSociety" />
+              <label class="form-check-label" for="cateSociety">社會</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 顯示數量單選鈕 -->
+        <div class="mb-3 row">
+          <label class="col-md-3 form-label fw-bold">顯示名次</label>
+          <div class="col-md-9">
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="5" name="topkradio" id="topk5" />
+              <label class="form-check-label" for="topk5">Top 5</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="10" name="topkradio" id="topk10" checked />
+              <label class="form-check-label" for="topk10">Top 10</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" value="20" name="topkradio" id="topk20" />
+              <label class="form-check-label" for="topk20">Top 20</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 繪圖區塊 -->
+  <div class="col-lg-6 mb-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-dark text-white">
+        <h3 class="h6 text-uppercase mb-0">人物出現頻率圖</h3>
+      </div>
+      <div class="card-body">
+        <canvas id="mychart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 排行榜列表區塊 -->
+  <div class="col-lg-12 mb-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-info text-white">
+        <h3 class="h6 text-uppercase mb-0">熱門人物排行榜詳細資料</h3>
+      </div>
+      <div class="card-body">
+        <div class="row" id="topkeys-container">
+            <!-- 這裡會由 JavaScript 動態生成內容 -->
+            <ul id="topkeys" class="list-group list-group-horizontal flex-wrap"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+
+  <script>
+    // 1. 初始化頁面
+    $(document).ready(function() {
+      call_ajax();
+    });
+
+    // 2. 監聽切換事件
+    $("input[name='cateradio'], input[name='topkradio']").on('change', function () {
+      call_ajax();
+    });
+
+    // 3. Ajax 核心函式
+    function call_ajax() {
+      const cate = $("input[name='cateradio']:checked").val();
+      const topk = $("input[name='topkradio']:checked").val();
+      
+      $.ajax({
+        type: 'POST',
+        // ⚠️ 這裡已經改為小寫底線版，確保與 urls.py 一致
+        url: '/topperson/api_get_top_person/', 
+        data: { 
+            category: cate, 
+            topk: topk 
+        },
+        success: function (received) {
+          showChart(received.chart_data);
+          showTopKeys(received.wf_pairs);
+        },
+        error: function(err) {
+          console.error("AJAX 發生錯誤，請檢查 URL 或後端 Views 邏輯");
+        }
+      });
+    }
+
+    // 4. 顯示排行榜列表
+    function showTopKeys(items) {
+      $('#topkeys').empty();
+      for (let i = 0; i < items.length; i++) {
+        let item_html = `
+          <li class="list-group-item d-flex justify-content-between align-items-center m-1 border rounded" style="min-width: 150px;">
+            <strong class="text-primary">${i+1}. ${items[i][0]}</strong>
+            <span class="badge bg-secondary rounded-pill">${items[i][1]} 次</span>
+          </li>`;
+        $('#topkeys').append(item_html);
+      }
+    }
+
+    // 5. 繪圖函式
+    function showChart(chart_data) {
+      const ctx = document.getElementById('mychart').getContext('2d');
+      
+      if (window.personChart) {
+        window.personChart.destroy();
+      }
+
+      window.personChart = new Chart(ctx, {
+        type: 'horizontalBar', // 人名較長，橫向長條圖更好看
+        data: {
+          labels: chart_data.labels,
+          datasets: [{
+            label: chart_data.category + '頻道出現次數',
+            data: chart_data.values,
+            backgroundColor: 'rgba(54, 162, 235, 0.6)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          scales: {
+            xAxes: [{ ticks: { beginAtZero: true } }]
+          },
+          responsive: true
+        }
+      });
+    }
+  </script>
+{% endblock %}
